@@ -1,0 +1,19 @@
+{
+    "centered_flex": {
+        "prefix": "centered_flex",
+        "body": [
+            "display: flex;",
+            "justify-content: center;",
+            "align-items: center;"
+        ],
+        "description": "centered child configuration from parent level"
+    },
+    "centered_grid": {
+        "prefix": "centered_grid",
+        "body": [
+            "display: grid; ",
+            "place-items: center;"
+        ],
+        "description": "centered child configuration from parent level"
+    }
+}

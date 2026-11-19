@@ -1,0 +1,208 @@
+{
+  "base": {
+    "body": [
+      "<template>",
+      "    $1",
+      "</template>",
+      "",
+      "<script>",
+      "export default {",
+      "    $2",
+      "};",
+      "</script>",
+      "",
+      "",
+      "<style scoped>",
+      "html {",
+      "  font-family: sans-serif;",
+      "}",
+      "",
+      "section {",
+      "  margin: 2rem auto;",
+      "  max-width: 40rem;",
+      "  border-radius: 12px;",
+      "  border: 1px solid #ccc;",
+      "  padding: 1rem;",
+      "}",
+      "</style>"
+    ],
+    "description": "description",
+    "prefix": "base"
+  },
+  "base2": {
+    "body": [
+      "<template>",
+      "",
+      "</template>",
+      "",
+      "<script>",
+      "export default {",
+      "  data() {",
+      "    return {",
+      "        $1",
+      "    };",
+      "  },",
+      "  methods: {",
+      "    ${2:methodName}() {",
+      "",
+      "    }",
+      "  }",
+      "};",
+      "</script>",
+      "",
+      "",
+      "<style scoped>",
+      "html {",
+      "  font-family: sans-serif;",
+      "}",
+      "",
+      "section {",
+      "  margin: 2rem auto;",
+      "  max-width: 40rem;",
+      "  border-radius: 12px;",
+      "  border: 1px solid #ccc;",
+      "  padding: 1rem;",
+      "}",
+      "</style>"
+    ],
+    "description": "description",
+    "prefix": "base2"
+  },
+  "centered_absolute": {
+    "body": [
+      "position: absolute;",
+      "top: 50%;",
+      "left: 50%;",
+      "transform: translate(-50%, -50%);"
+    ],
+    "description": "description",
+    "prefix": "centered_absolute"
+  },
+  "centered_flex": {
+    "body": [
+      "display: flex;",
+      "justify-content: center;",
+      "align-items: center;"
+    ],
+    "description": "justify-content(x-axis), align-items(y-axis)",
+    "prefix": "centered_flex"
+  },
+  "centered_grid": {
+    "body": [
+      "display: grid; ",
+      "place-items: center;"
+    ],
+    "description": "centered child configuration from parent level",
+    "prefix": "centered_grid"
+  },
+  "defineprops": {
+    "body": [
+      "const props = defineProps<{",
+      "  ${1:propName}: ${2:PropType}[]",
+      "}>();"
+    ],
+    "prefix": "defineprops"
+  },
+  "div": {
+    "body": [
+      "<div>$1</div>"
+    ],
+    "description": "description",
+    "prefix": "div"
+  },
+  "h1": {
+    "body": [
+      "<h1>$1</h1>"
+    ],
+    "description": "description",
+    "prefix": "h1"
+  },
+  "h2": {
+    "body": [
+      "<h2>$1</h2>"
+    ],
+    "description": "description",
+    "prefix": "h2"
+  },
+  "h3": {
+    "body": [
+      "<h3>$1</h3>"
+    ],
+    "description": "description",
+    "prefix": "h3"
+  },
+  "h4": {
+    "body": [
+      "<h4>$1</h4>"
+    ],
+    "description": "description",
+    "prefix": "h4"
+  },
+  "import": {
+    "body": [
+      "import ${1:componentName} from './components/${1:componentName}.vue';"
+    ],
+    "description": "import component",
+    "prefix": "import"
+  },
+  "p": {
+    "body": [
+      "<p>$1</p>"
+    ],
+    "description": "description",
+    "prefix": "p"
+  },
+  "script": {
+    "body": [
+      "<script>",
+      "export default {",
+      "    $1",
+      "};",
+      "</script>"
+    ],
+    "description": "description",
+    "prefix": "script"
+  },
+  "section": {
+    "body": [
+      "<section>$1</section>"
+    ],
+    "description": "description",
+    "prefix": "section"
+  },
+  "slot": {
+    "body": [
+      "<slot>$1</slot>"
+    ],
+    "description": "description",
+    "prefix": "slot"
+  },
+  "style": {
+    "body": [
+      "<style scoped>",
+      "html {",
+      "  font-family: sans-serif;",
+      "}",
+      "",
+      "section {",
+      "  margin: 2rem auto;",
+      "  max-width: 40rem;",
+      "  border-radius: 12px;",
+      "  border: 1px solid #ccc;",
+      "  padding: 1rem;",
+      "}",
+      "</style>"
+    ],
+    "description": "description",
+    "prefix": "style"
+  },
+  "template": {
+    "body": [
+      "<template>",
+      "    $1",
+      "</template>"
+    ],
+    "description": "description",
+    "prefix": "template"
+  }
+}

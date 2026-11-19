@@ -1,0 +1,37 @@
+{
+    "new_snippet": {
+        "prefix": "new_snippet",
+        "body": [
+            "\"${1:new_snippet}\": {",
+            "    \"prefix\": \"${1}\",",
+            "    \"body\": [",
+            "        $3",
+            "    ],",
+            "    \"description\": \"${2:description}\"",
+            "}"
+        ],
+        "description": "Boiler plate for new ultisnip"
+    },
+    "http_request": {
+        "prefix": "http_request",
+        "body": [
+            "{",
+            "    \"debug\": false,",
+            "    \"header\": {",
+            "        \"Content-Type\": \"application/json\",",
+            "        \"accept-language\": \"en-us\"",
+            "    },",
+            "",
+            "    \"type\": \"${2:POST}\",",
+            "    \"url\": \"https://127.0.0.1:48019/v1/${1:xlog/messages/}\",",
+            "    \"query\": { },",
+            "",
+            "    \"body\": {$3},",
+            "    \"body_arr\": [ ]",
+            "}"
+        ],
+        "description": "template for http request in firman app"
+    }
+
+}
+

@@ -87,6 +87,9 @@ do
 	vim.keymap.set("n", "<Del>", "<Nop>", { silent = true, desc = "<Del>" })
 	vim.keymap.set("n", "<space>Z", "vi}zf", { silent = true, desc = "<space>Z" })
 
+    vim.keymap.set("x", "m", "<esc>`<lv`>h")
+    vim.keymap.set("x", "M", "<esc>`<hv`>l")
+
 	vim.keymap.set(
 		"n",
 		"<F5>",

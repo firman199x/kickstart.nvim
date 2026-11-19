@@ -1,0 +1,71 @@
+{
+  "code": {
+    "body": [
+      "```${1:css}",
+      "$2",
+      "```",
+      ""
+    ],
+    "description": "create a markdown code block",
+    "prefix": "code"
+  },
+  "sprint": {
+    "body": [
+      "================================================================================",
+      "",
+      "# `Sprint ${1:6}` (${2:8 Mar - 22 Mar})",
+      "",
+      "    # Follow up from previous sprint Feedback",
+      "    =========================================",
+      "    - [ ] $3",
+      "",
+      "    # The task",
+      "    ==========",
+      "    - [ ] $4",
+      "    ",
+      "    # Extra",
+      "    =======",
+      "    - [ ] ",
+      "",
+      "    # Something unexpected",
+      "    ======================",
+      "    - [ ] ",
+      "",
+      "    # Impediment ",
+      "    =============",
+      "    - [ ] ",
+      "",
+      "    # Possible next sprint task",
+      "    ===========================",
+      "    - [ ] ",
+      "",
+      "    # Feedback from This Sprint Review",
+      "    ==================================",
+      "    - [ ] ",
+      "",
+      "================================================================================"
+    ],
+    "description": "Sprint Boiler Plate",
+    "prefix": "sprint"
+  },
+  "todo": {
+    "body": [
+      "# Todo (${CURRENT_YEAR}/${CURRENT_MONTH}/${CURRENT_DATE})",
+      "    # Pending",
+      "    #=============",
+      "    - [ ] ",
+      "",
+      "    # Start today",
+      "    #============",
+      "    - [ ] ",
+      "",
+      "    #Problem Found",
+      "    #================",
+      "    - [ ] ",
+      "",
+      "================================================================================"
+    ],
+    "description": "boiler plate for todo comment",
+    "prefix": "todo"
+  }
+}

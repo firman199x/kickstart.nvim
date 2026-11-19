@@ -1,0 +1,17 @@
+{
+    "printjson": {
+        "prefix": "printjson",
+        "body": [
+            "console.log(\"${1:varName}   => \", JSON.stringify($1, null, 4));"
+        ],
+        "description": "description"
+    },
+    "logv": {
+        "prefix": "logv",
+        "body": [
+            "console.log(\"${1:varName}   => \", $1);"
+        ],
+        "description": "description"
+    }
+
+}

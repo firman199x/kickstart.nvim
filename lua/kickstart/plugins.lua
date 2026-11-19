@@ -104,6 +104,12 @@ M.loaders = {
 			gh("emrearmagan/atlas.nvim"),
 		})
 	end,
+
+	tabular = function()
+		vim.pack.add({
+			gh("godlygeek/tabular"),
+		})
+	end,
 }
 
 function M.load(name)

@@ -65,6 +65,7 @@ vim.diagnostic.config({
 })
 
 require("kickstart.keymaps")
+require("kickstart.function")
 
 local gh = require("kickstart.util").gh
 

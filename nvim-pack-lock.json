@@ -5,6 +5,10 @@
       "src": "https://github.com/L3MON4D3/LuaSnip",
       "version": "2.0.0 - 3.0.0"
     },
+    "atlas.nvim": {
+      "rev": "0e2b8b660e4046fb9b601410f932aa5d9a6b3e53",
+      "src": "https://github.com/emrearmagan/atlas.nvim"
+    },
     "barbar.nvim": {
       "rev": "337ecfadb8bf005050990bf2f624dc4fc828dabd",
       "src": "https://github.com/romgrk/barbar.nvim"
@@ -101,6 +105,10 @@
     "toggleterm.nvim": {
       "rev": "9a88eae817ef395952e08650b3283726786fb5fb",
       "src": "https://github.com/akinsho/toggleterm.nvim"
+    },
+    "vellum.nvim": {
+      "rev": "6ae6409eab9452827cb05db1080effe4c63b0f1d",
+      "src": "https://github.com/blackhat-7/vellum.nvim"
     },
     "vim-fugitive": {
       "rev": "3b753cf8c6a4dcde6edee8827d464ba9b8c4a6f0",

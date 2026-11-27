@@ -1,0 +1,1443 @@
+{
+  "LogInternal": {
+    "body": [
+      "class Log2 : public QObject {",
+      "    Q_OBJECT",
+      "  private:",
+      "    explicit Log2() = default;",
+      "    QTimer timer_;",
+      "    std::ostringstream stream_;",
+      "    std::string file_path_ = \"\";",
+      "    int log_counter_ = 0;",
+      "    void Flush() {",
+      "        if (auto str = stream_.str(); str.size() > 0) {",
+      "            std::ofstream file(file_path_, std::ios::app);",
+      "            file << str << std::flush;",
+      "            stream_ = {};",
+      "            log_counter_ = 0;",
+      "        } else {",
+      "        }",
+      "    }",
+      "",
+      "  public:",
+      "    void InitPath(std::string_view path, bool is_xs = false) {",
+      "        file_path_ =",
+      "            QString(\"%1/data/xhistorian_notification/%2\")",
+      "                .arg(qEnvironmentVariable(",
+      "                    is_xs ? \"XENTRALSAFE_PROJECT\" : \"XENTRAL_PROJECT\", \"\"))",
+      "                .arg(path.data())",
+      "                .toStdString();",
+      "",
+      "        if (!std::filesystem::exists(file_path_)) {",
+      "            std::filesystem::create_directories(file_path_);",
+      "        }",
+      "",
+      "        file_path_.append(\"/\");",
+      "        file_path_.append(QDateTime::currentDateTime()",
+      "                              .toString(\"yyyy-MM-dd_HH-mm-ss-zzz\")",
+      "                              .toUtf8()",
+      "                              .constData());",
+      "",
+      "        qDebug() << __FUNCTION__ << \" \" << file_path_.c_str();",
+      "",
+      "        connect(&timer_, &QTimer::timeout, [this]() {",
+      "            Flush();",
+      "        });",
+      "        timer_.start(10000);",
+      "    }",
+      "",
+      "    void Log(const std::string &log) {",
+      "        if (file_path_.empty()) return;",
+      "",
+      "        log_counter_++;",
+      "        stream_ << log.c_str() << std::endl;",
+      "",
+      "        if (log_counter_ >= 1000) Flush();",
+      "    }",
+      "",
+      "    static Log2 &GetInstance() {",
+      "        static Log2 instance;",
+      "        return instance;",
+      "    }",
+      "};",
+      "",
+      "inline void MYLOG(const QString &log) {"
+    ],
+    "prefix": "LogInternal"
+  },
+  "ScopeBench": {
+    "body": [
+      "ScopeBenchmark _1(${1:__FUNCTION__});$0"
+    ],
+    "description": "description",
+    "prefix": "ScopeBench"
+  },
+  "all": {
+    "body": [
+      "updater_lambda_[A_${1:TagName}] = [&](const NotifierDataTag &info, TagPropRow *row) {",
+      "    temp_str.clear();",
+      "    rtdb_decode_value_s(info.msg, temp_str.data(), DB_MAX_TEXT_LEN);",
+      "    row->${2:name} = temp_str.c_str();",
+      "};"
+    ],
+    "description": "description",
+    "prefix": "all"
+  },
+  "allocation_tracer": {
+    "body": [
+      "struct AllocationMetrics",
+      "{",
+      "    uint32_t TotalAllocated = 0;",
+      "    uint32_t TotalFreed = 0;",
+      "",
+      "    uint32_t CurrentUsage () { return TotalAllocated - TotalFreed; }",
+      "};",
+      "",
+      "static AllocationMetrics s_AllocationMetrics;",
+      "",
+      "void* operator new (size_t size)",
+      "{",
+      "    s_AllocationMetrics.TotalAllocated += size;",
+      "    return malloc(size);",
+      "}",
+      "",
+      "void operator delete (void* memory, size_t size)",
+      "{",
+      "    s_AllocationMetrics.TotalFreed += size;",
+      "    free(memory);",
+      "}",
+      "",
+      "static void PrintMemoryUsage ()",
+      "{",
+      "    std::cout << \"Memory Usage: \" << s_AllocationMetrics.CurrentUsage() << \" bytes\" << std::endl;",
+      "}"
+    ],
+    "description": "description",
+    "prefix": "allocation_tracer"
+  },
+  "allocation_tracer2": {
+    "body": [
+      "#include <iostream>",
+      "#include <memory>",
+      "",
+      "struct AllocationMetrics",
+      "{",
+      "    uint32_t TotalAllocated = 0;",
+      "    uint32_t TotalFreed = 0;",
+      "",
+      "    uint32_t CurrentUsage () { return TotalAllocated - TotalFreed; }",
+      "};",
+      "",
+      "static AllocationMetrics s_AllocationMetrics;",
+      "",
+      "void* operator new (size_t size, const char* caller)",
+      "{",
+      "    s_AllocationMetrics.TotalAllocated += size;",
+      "    printf(\"New Caller: %s\\n\", caller);",
+      "    return malloc(size);",
+      "}",
+      "",
+      "void operator delete (void* memory, size_t size, const char* caller)",
+      "{",
+      "    s_AllocationMetrics.TotalFreed += size;",
+      "    printf(\"Delete Caller: %s\\n\", caller);",
+      "    free(memory);",
+      "}",
+      "",
+      "static void PrintMemoryUsage ()",
+      "{",
+      "    std::cout << \"Memory Usage: \" << s_AllocationMetrics.CurrentUsage() << \" bytes\" << std::endl;",
+      "}"
+    ],
+    "description": "description",
+    "prefix": "allocation_tracer2"
+  },
+  "autoVar": {
+    "body": [
+      "auto ${1:varName} = ${2:type}{$3};"
+    ],
+    "description": "Auto variable",
+    "prefix": "autoVar"
+  },
+  "autoref": {
+    "body": [
+      "const auto &${1:variableName} = ${2:source_variable};"
+    ],
+    "description": "Auto reference",
+    "prefix": "autoref"
+  },
+  "autostr": {
+    "body": [
+      "auto ${1:query} = QString$0;"
+    ],
+    "description": "Auto QString",
+    "prefix": "autostr"
+  },
+  "autovec": {
+    "body": [
+      "auto ${1:vec} = std::vector<${2:uint8_t}>{$3};"
+    ],
+    "description": "Auto vector",
+    "prefix": "autovec"
+  },
+  "catch": {
+    "body": [
+      "catch (const ${1:std::exception} &ex) {",
+      "\t${2:Your_code_here}",
+      "}"
+    ],
+    "description": "Catch exception",
+    "prefix": "catch"
+  },
+  "class": {
+    "body": [
+      "class ${1:className} {",
+      "  public:",
+      "    explicit $1();",
+      "",
+      "$2",
+      "};"
+    ],
+    "description": "Class",
+    "prefix": "class"
+  },
+  "comparer": {
+    "body": [
+      "addComparisons(map, ${1:ID}, &TagContainer::${2:id}, &ValueWrapper::${3:ulong}_val);",
+      "$0"
+    ],
+    "description": "description",
+    "prefix": "comparer"
+  },
+  "connect_lambda": {
+    "body": [
+      "connect(${1:varA.get()}, &${3:ClassName}::${4:SignalName}, [${5:this}]() {",
+      "\t${6:qDebug() << __FUNCTION__};",
+      "});"
+    ],
+    "description": "Connect with lambda",
+    "prefix": "connect_lambda"
+  },
+  "constarg": {
+    "body": [
+      "const ${1:variableType} &${2:variableName}"
+    ],
+    "description": "Const argument",
+    "prefix": "constarg"
+  },
+  "constructor": {
+    "body": [
+      "${1:ClassName}::$1() {",
+      "\t${2:qDebug() << __FUNCTION__};",
+      "}"
+    ],
+    "description": "Constructor",
+    "prefix": "constructor"
+  },
+  "constvar": {
+    "body": [
+      "const ${1:variableName} &${2:variableName}"
+    ],
+    "description": "Const variable",
+    "prefix": "constvar"
+  },
+  "copyright": {
+    "body": [
+      "/*----------------------------------------------------------------",
+      "* @copyright (C) Copyright 2024, Willowglen MSC Bhd",
+      "* ----------------------------------------------------------------",
+      "*",
+      "* WILLOWGLEN INCORPORATED PROPRIETARY INFORMATION",
+      "*",
+      "* Property of Willowglen, unauthorized reproduction and/or",
+      "* distribution is strictly prohibited. This product is protected",
+      "* under copyright law and trade secret law as an unpublished",
+      "* work.",
+      "*",
+      "* The source code of this program has not been published or",
+      "* its trade secrets have not been disclosed in any way.",
+      "*",
+      "* Legal action shall be taken against those who infringe the",
+      "* copyright of Willowglen.",
+      "*",
+      "* (C) Copyright Willowglen MSC Bhd. All rights reserved.",
+      "----------------------------------------------------------------*/",
+      "${1}"
+    ],
+    "prefix": "copyright"
+  },
+  "cout": {
+    "body": [
+      "std::cout << ${1:\"Your string\"};"
+    ],
+    "description": "Cout with string",
+    "prefix": "cout"
+  },
+  "coutendl": {
+    "body": "std::cout << \"${1:Your string}\" << \"\\n\";",
+    "description": "Cout with string and line break",
+    "prefix": "coutendl"
+  },
+  "currentDateTime": {
+    "body": "QDateTime::currentDateTimeUtc().toString(\"yyyy-MM-ddThh:mm:ss.zzzZ\")",
+    "prefix": "currentDateTime"
+  },
+  "deleteQueryCondition": {
+    "body": [
+      "auto db = db_construct_.Deleter(db_proc_, ${1:S_Tag}, \"${2:TagName == 'test'}\");",
+      "if (!db->DeleteRow()) {",
+      "    AppendRespond(\"Error executing DeleteQuery\", St::RtdbError);",
+      "    return false;",
+      "}$0"
+    ],
+    "description": "description",
+    "prefix": "deleteQueryCondition"
+  },
+  "deleteQueryRowid": {
+    "body": [
+      "auto db = db_construct_.Deleter(db_proc_, ${1:rowid});",
+      "if (!db->DeleteRow()) {",
+      "    AppendRespond(\"Error executing DeleteQuery\", St::RtdbError);",
+      "    return false;",
+      "}$0"
+    ],
+    "description": "description",
+    "prefix": "deleteQueryRowid"
+  },
+  "destructor": {
+    "body": [
+      "${1:ClassName}::~$1() {",
+      "\t${2:qDebug() << __FUNCTION__};",
+      "}"
+    ],
+    "description": "Destructor",
+    "prefix": "destructor"
+  },
+  "doxygen": {
+    "body": [
+      "/**",
+      " * ${1:Description of this method}.",
+      " *",
+      " * @param[in]     ${3:varIn    Desc of varIn}.",
+      " * @param[out]    ${5:varOut   Desc of varOut}.",
+      " * @param[in/out] ${7:varInOut Desc of varInOut}.",
+      " *",
+      " * @return ${9:Number of registered producers}.",
+      " */"
+    ],
+    "description": "Doxygen for function declaration",
+    "prefix": "doxygen"
+  },
+  "fasttrimstring": {
+    "body": [
+      "namespace {",
+      "",
+      "inline void FastTrim(std::string& s) {",
+      "    const char* str = s.c_str();",
+      "    size_t len = s.size();",
+      "",
+      "    while (len > 0 && (unsigned char)str[len - 1] <= ' ') {",
+      "        --len;",
+      "    }",
+      "",
+      "    s.resize(len);",
+      "}",
+      "",
+      "} // namespace (anonymous)"
+    ],
+    "prefix": "fasttrimstring"
+  },
+  "for(": {
+    "body": [
+      "for ($1) {",
+      "$2",
+      "}"
+    ],
+    "description": "normal for loop",
+    "prefix": "for("
+  },
+  "forCounter": {
+    "body": [
+      "for (auto ${1:i} = 0; $1 ${2:<} ${3:maxCount}; $1++) {",
+      "\t$4",
+      "}"
+    ],
+    "description": "For counter",
+    "prefix": "forCounter"
+  },
+  "forEach": {
+    "body": [
+      "for (const auto &${1:it} : ${2:var1}) {",
+      "\t$4",
+      "}"
+    ],
+    "description": "For each",
+    "prefix": "forEach"
+  },
+  "forIteration": {
+    "body": [
+      "for (auto ${1:it} = ${2:varName}.begin(); $1 != $2.end(); $1++) {",
+      "\t$4",
+      "}"
+    ],
+    "description": "For iteration",
+    "prefix": "forIteration"
+  },
+  "forMapIteration": {
+    "body": [
+      "for (const auto &[${1:key}, ${2:value}] : ${3:theMap}) {",
+      "\t$4",
+      "}"
+    ],
+    "description": "For map iteration",
+    "prefix": "forMapIteration"
+  },
+  "forqmap": {
+    "body": [
+      "for (auto ${1:it} = ${2:myMap}.constBegin(); $1 != $2.constEnd(); ++$1) {",
+      "\t${3:qDebug() << \"Key:\" << $1.key() << \"Value:\" << $1.value();}",
+      "}"
+    ],
+    "description": "For QMap iteration",
+    "prefix": "forqmap"
+  },
+  "forvector": {
+    "body": [
+      "for (const auto &${2:buffer}: ${1:buffers}) {",
+      "    $0",
+      "}"
+    ],
+    "prefix": "forvector"
+  },
+  "func": {
+    "body": [
+      "qDebug() << __FUNCTION__;"
+    ],
+    "description": "qDebug for function",
+    "prefix": "func"
+  },
+  "funcDec": {
+    "body": [
+      "${1:void} ${2:functionName} (${3:parameters});"
+    ],
+    "description": "Function declaration",
+    "prefix": "funcDec"
+  },
+  "funcDef": {
+    "body": [
+      "${1:void} ${2:className}::${3:functionName} (${4:parameters})",
+      "{",
+      "\t$5",
+      "}"
+    ],
+    "description": "Function definition",
+    "prefix": "funcDef"
+  },
+  "getdb": {
+    "body": [
+      "return *(${1:qint16} *)(rtdb_data_multi(db_proc_, column_position_));"
+    ],
+    "description": "Get DB",
+    "prefix": "getdb"
+  },
+  "guard": {
+    "body": [
+      "#ifndef ${1:ClassName}_H",
+      "#define $1_H",
+      "",
+      "${2:YOUR_CODE}",
+      "",
+      "#endif  // $1_H"
+    ],
+    "description": "Header guard",
+    "prefix": "guard"
+  },
+  "header": {
+    "body": [
+      "#include <chrono>",
+      "#include <iostream>",
+      "#include <map>",
+      "#include <string>",
+      "#include <vector>",
+      "#include <sstream>"
+    ],
+    "description": "Common cpp headers",
+    "prefix": "header"
+  },
+  "header_qt": {
+    "body": [
+      "#include <QApplication>",
+      "#include <QDateTime>",
+      "#include <QString>",
+      "#include <QHash>",
+      "$0"
+    ],
+    "description": "Qt headers",
+    "prefix": "header_qt"
+  },
+  "if": {
+    "body": [
+      "if ($1) {",
+      "    $0",
+      "}"
+    ],
+    "description": "If",
+    "prefix": "if"
+  },
+  "include<>": {
+    "body": "#include <$1>",
+    "prefix": "include<>"
+  },
+  "include\"\"": {
+    "body": "#include \"$1\"",
+    "prefix": "include\"\""
+  },
+  "jsonFromRawString": {
+    "body": [
+      "    static const QJsonObject ${1:kSetAlarmTemplate} =",
+      "        QJsonDocument::fromJson(R\"(",
+      "            {",
+      "                ${2:\"dataProvider\": \"XALARMAPI\"}",
+      "            }",
+      "    )\").object();"
+    ],
+    "prefix": "jsonFromRawString"
+  },
+  "jsonToString": {
+    "body": "QJsonDocument(${1:json}).toJson(QJsonDocument::${2:Compact})",
+    "description": "description",
+    "prefix": "jsonToString"
+  },
+  "json_header": {
+    "body": [
+      "#include <QJsonObject>",
+      "#include <QJsonDocument>",
+      "#include <QJsonArray>",
+      "#include <QJsonValue>"
+    ],
+    "prefix": "json_header"
+  },
+  "json_prettier": {
+    "body": [
+      "#include <QJsonDocument>",
+      "#include <QJsonObject>",
+      "#include <QJsonParseError>",
+      "",
+      "namespace {",
+      "",
+      "void PrettyPrintJSON(const QJsonDocument &json_doc, const QString title) {",
+      "",
+      "    qDebug() << \"\\n\\n---------------------------------\";",
+      "    qDebug() << \"         \" << title;",
+      "    qDebug() << \"---------------------------------\";",
+      "    qDebug().noquote() << json_doc.toJson(QJsonDocument::Indented);",
+      "    qDebug() << \"---------------------------------\\n\\n\";",
+      "}",
+      "",
+      "void PrettyPrintJSON(const QJsonObject& json_obj, const QString title)",
+      "{",
+      "    return PrettyPrintJSON(QJsonDocument(json_obj), title);",
+      "}",
+      "",
+      "void PrettyPrintJSON(const QString &json_string, const QString title) {",
+      "    QJsonParseError json_error;",
+      "    QJsonDocument json_doc =",
+      "        QJsonDocument::fromJson(json_string.toUtf8(), &json_error);",
+      "",
+      "    if (json_error.error != QJsonParseError::NoError) {",
+      "        return;",
+      "    }",
+      "",
+      "    return PrettyPrintJSON(json_doc, title);",
+      "}",
+      "",
+      "void PrettyPrintJSON(const QJsonArray& json_array, const QString title) {",
+      "    return PrettyPrintJSON(QJsonDocument(json_array), title);",
+      "}",
+      "",
+      "} // namespace (anonymous)"
+    ],
+    "description": "Functions to print json beautifully.",
+    "prefix": "json_prettier"
+  },
+  "jsonfiletovar": {
+    "body": [
+      "QJsonObject res;",
+      "QString path = QString(\"%1/data/%2\")",
+      "                         .arg(qEnvironmentVariable(\"XENTRALSAFE_PROJECT\", \"\"))",
+      "                         .arg(\"${2:your_file_name}\");",
+      "if (QFile file(path); file.open(QIODevice::ReadOnly | QIODevice::Text)) {",
+      "    if (auto doc = QJsonDocument::fromJson(file.readAll());",
+      "        !doc.isNull() && doc.isObject()) {",
+      "        res = doc.object();",
+      "    }",
+      "    file.close();",
+      "}"
+    ],
+    "prefix": "jsonfiletovar"
+  },
+  "jsonwriter": {
+    "body": [
+      "#include <fstream>",
+      "#include <filesystem>",
+      "#include <filesystem>",
+      "",
+      "namespace {",
+      "",
+      "class JsonWriter {",
+      "  public:",
+      "    static void InitPath(std::string_view path, bool is_xs = false)",
+      "    {",
+      "        JsonWriter::file_path_ =",
+      "            QString(\"%1/data/%2\")",
+      "                .arg(qEnvironmentVariable(",
+      "                    is_xs ? \"XENTRALSAFE_PROJECT\" : \"XENTRAL_PROJECT\", \"\"))",
+      "                .arg(path.data())",
+      "                .toStdString();",
+      "",
+      "        if (!std::filesystem::exists(file_path_)) {",
+      "            std::filesystem::create_directories(file_path_);",
+      "        }",
+      "    }",
+      "",
+      "    static void Flush(const QJsonArray &json)",
+      "    {",
+      "        auto doc = QJsonDocument(json).toJson(QJsonDocument::Compact);",
+      "        auto file_name = QString(\"%1/%2\")",
+      "                             .arg(file_path_.c_str())",
+      "                             .arg(GetCurrentDateTime().c_str())",
+      "                             .toStdString();",
+      "",
+      "        std::ofstream file(file_name.c_str(), std::ios::app);",
+      "        file << doc.toStdString() << std::flush;",
+      "    }",
+      "",
+      "    static void Flush(const QJsonObject &json)",
+      "    {",
+      "        auto doc = QJsonDocument(json).toJson(QJsonDocument::Compact);",
+      "        auto file_name = QString(\"%1/%2\")",
+      "                             .arg(file_path_.c_str())",
+      "                             .arg(GetCurrentDateTime().c_str())",
+      "                             .toStdString();",
+      "",
+      "        std::ofstream file(file_name.c_str(), std::ios::app);",
+      "        file << doc.toStdString() << std::flush;",
+      "    }",
+      "",
+      "  private:",
+      "    static QString getCurrentDateTimeWithMicroseconds() {",
+      "        QDateTime currentDateTime = QDateTime::currentDateTime();",
+      "        QString formattedDateTime =",
+      "            currentDateTime.toString(\"yyyy-MM-dd_HH-mm-ss-zzz\");",
+      "",
+      "        qint64 microseconds = currentDateTime.time().msec() *",
+      "                              1000;  // Convert milliseconds to microseconds",
+      "        formattedDateTime +=",
+      "            QString::number(microseconds).rightJustified(6, '0');",
+      "",
+      "        return formattedDateTime;",
+      "    }",
+      "    static std::string GetCurrentDateTime()",
+      "    {",
+      "        return getCurrentDateTimeWithMicroseconds().toStdString();",
+      "    }",
+      "",
+      "    static inline std::string file_path_;",
+      "};",
+      "",
+      "}  // namespace"
+    ],
+    "prefix": "jsonwriter"
+  },
+  "jsonwriter2": {
+    "body": [
+      "#include <fstream>",
+      "#include <filesystem>",
+      "",
+      "namespace {",
+      "",
+      "class JsonWriter {",
+      "  public:",
+      "    static void InitPath(std::string_view path, bool is_xs = false)",
+      "    {",
+      "        JsonWriter::file_path_ =",
+      "            QString(\"%1/data/%2\")",
+      "                .arg(qEnvironmentVariable(",
+      "                    is_xs ? \"XENTRALSAFE_PROJECT\" : \"XENTRAL_PROJECT\", \"\"))",
+      "                .arg(path.data())",
+      "                .toStdString();",
+      "",
+      "        if (!std::filesystem::exists(file_path_)) {",
+      "            std::filesystem::create_directories(file_path_);",
+      "        }",
+      "    }",
+      "",
+      "    static void Flush(const QJsonArray &json)",
+      "    {",
+      "        auto doc = QJsonDocument(json).toJson(QJsonDocument::Compact);",
+      "        auto file_name = QString(\"%1/%2\")",
+      "                             .arg(file_path_.c_str())",
+      "                             .arg(GetCurrentDateTime().c_str())",
+      "                             .toStdString();",
+      "",
+      "        std::ofstream file(file_name.c_str(), std::ios::app);",
+      "        file << doc.toStdString() << std::flush;",
+      "    }",
+      "",
+      "    static void Flush(const QJsonObject &json, QString opcode, QString appname)",
+      "    {",
+      "        auto doc = QJsonDocument(json).toJson(QJsonDocument::Indented);",
+      "        auto file_name = QString(\"%1/%2_%3_%4_%5\")",
+      "                             .arg(file_path_.c_str())",
+      "                             .arg(GetCurrentDateTime().c_str())",
+      "                             .arg(opcode)",
+      "                             .arg(appname)",
+      "                             .arg(running_number_)",
+      "                             .toStdString();",
+      "        running_number_++;",
+      "",
+      "        std::ofstream file(file_name.c_str(), std::ios::app);",
+      "        file << doc.toStdString() << std::flush;",
+      "    }",
+      "",
+      "  private:",
+      "    static QString getCurrentDateTimeWithMicroseconds() {",
+      "        QDateTime currentDateTime = QDateTime::currentDateTime();",
+      "        QString formattedDateTime =",
+      "            currentDateTime.toString(\"yyyy-MM-dd_HH-mm-ss-zzz\");",
+      "",
+      "        qint64 microseconds = currentDateTime.time().msec() *",
+      "                              1000;  // Convert milliseconds to microseconds",
+      "        formattedDateTime +=",
+      "            QString::number(microseconds).rightJustified(6, '0');",
+      "",
+      "        return formattedDateTime;",
+      "    }",
+      "    static std::string GetCurrentDateTime()",
+      "    {",
+      "        return getCurrentDateTimeWithMicroseconds().toStdString();",
+      "    }",
+      "",
+      "    static inline std::string file_path_;",
+      "    static inline int64_t running_number_ = 1;",
+      "};",
+      "",
+      "void LOG(const QJsonObject request) {",
+      "    auto appname = request[\"appName\"].toString();",
+      "    auto opcode = request[\"opCode\"].toString();",
+      "    JsonWriter::Flush(request, opcode, appname);",
+      "}",
+      "",
+      "}  // namespace"
+    ],
+    "prefix": "jsonwriter2"
+  },
+  "jsonwriter3": {
+    "body": [
+      "#include <fstream>",
+      "#include <filesystem>",
+      "",
+      "namespace {",
+      "",
+      "class JsonWriter {",
+      "  public:",
+      "    static void InitPath(std::string_view path, bool is_xs = false)",
+      "    {",
+      "        JsonWriter::file_path_ =",
+      "            QString(\"%1/data/%2\")",
+      "                .arg(qEnvironmentVariable(",
+      "                    is_xs ? \"XENTRALSAFE_PROJECT\" : \"XENTRAL_PROJECT\", \"\"))",
+      "                .arg(path.data())",
+      "                .toStdString();",
+      "",
+      "        if (!std::filesystem::exists(file_path_)) {",
+      "            std::filesystem::create_directories(file_path_);",
+      "            LOG_DEBUG(QString(\"Initializaing %1\").arg(QString::fromStdString(file_path_)));",
+      "            qDebug() << QString(\"Initializaing %1\").arg(QString::fromStdString(file_path_));",
+      "        }",
+      "",
+      "        auto today_date = QDateTime::currentDateTime().toString(\"yyyyMMdd\");",
+      "        JsonWriter::file_path_ = QString(\"%1/%2\")",
+      "                                     .arg(file_path_.c_str())",
+      "                                     .arg(today_date)",
+      "                                     .toStdString();",
+      "",
+      "        LOG_DEBUG(QString(\"Bridgesafe alarmsafe name will be %1\").arg(QString::fromStdString(file_path_)));",
+      "        qDebug() << QString(\"Bridgesafe alarmsafe name will be %1\").arg(QString::fromStdString(file_path_));",
+      "    }",
+      "",
+      "    static void Flush(const QJsonArray& json) {",
+      "        if (file_path_.empty())",
+      "            return;",
+      "        auto json_str = QJsonDocument(json).toJson(QJsonDocument::Compact);",
+      "        std::ofstream file(file_path_.c_str(), std::ios::app);",
+      "        file << QDateTime::currentDateTime()",
+      "                    .toString(\"yyyy-MM-dd_HH-mm-ss-zzz\")",
+      "                    .toStdString()",
+      "             << \": \" << json_str.toStdString() << std::endl << std::flush;",
+      "    }",
+      "",
+      "    static void Flush(const QJsonObject& json) {",
+      "        if (file_path_.empty())",
+      "            return;",
+      "        auto json_str = QJsonDocument(json).toJson(QJsonDocument::Compact);",
+      "        std::ofstream file(file_path_.c_str(), std::ios::app);",
+      "        file << QDateTime::currentDateTime()",
+      "                    .toString(\"yyyy-MM-dd_HH-mm-ss-zzz\")",
+      "                    .toStdString()",
+      "             << \" :\" << json_str.toStdString() << std::endl << std::flush;",
+      "    }",
+      "",
+      "  private:",
+      "    static inline std::string file_path_;",
+      "    static inline int64_t running_number_ = 1;",
+      "};",
+      "",
+      "void LOG(const QJsonObject request) {",
+      "    JsonWriter::Flush(request);",
+      "}",
+      "",
+      "void LOG(const QJsonArray request) {",
+      "    JsonWriter::Flush(request);",
+      "}",
+      "",
+      "}  // namespace"
+    ],
+    "prefix": "jsonwriter3"
+  },
+  "lambda_registration": {
+    "body": [
+      "            lambda[\"${1:Name}\"]   = RtdbReg${2:String} <${3:RtdbUpdater}>(A_$1);"
+    ],
+    "description": "insert lambda into a map",
+    "prefix": "lambda_registration"
+  },
+  "line-": {
+    "body": [
+      "/*----------------------------------------------------------------------------*/"
+    ],
+    "description": "Separator line",
+    "prefix": "line-"
+  },
+  "line=": {
+    "body": [
+      "/*============================================================================*/"
+    ],
+    "description": "Separator line",
+    "prefix": "line="
+  },
+  "logdebug": {
+    "body": "LOG_DEBUG(QString(\"$1\"));",
+    "prefix": "logdebug"
+  },
+  "logwriter": {
+    "body": [
+      "",
+      "#include <fstream>",
+      "#include <filesystem>",
+      "",
+      "namespace {",
+      "",
+      "class JsonWriter {",
+      "  public:",
+      "    static void InitPath(std::string_view path, bool is_xs = false)",
+      "    {",
+      "        JsonWriter::file_path_ =",
+      "            QString(\"%1/data/%2\")",
+      "                .arg(qEnvironmentVariable(",
+      "                    is_xs ? \"XENTRALSAFE_PROJECT\" : \"XENTRAL_PROJECT\", \"\"))",
+      "                .arg(path.data())",
+      "                .toStdString();",
+      "",
+      "        if (!std::filesystem::exists(file_path_)) {",
+      "            std::filesystem::create_directories(file_path_);",
+      "            LOG_DEBUG(QString(\"Initializaing %1\").arg(QString::fromStdString(file_path_)));",
+      "            qDebug() << QString(\"Initializaing %1\").arg(QString::fromStdString(file_path_));",
+      "        }",
+      "",
+      "        auto today_date = QDateTime::currentDateTime().toString(\"yyyyMMdd\");",
+      "        JsonWriter::file_path_ = QString(\"%1/%2\")",
+      "                                     .arg(file_path_.c_str())",
+      "                                     .arg(today_date)",
+      "                                     .toStdString();",
+      "",
+      "        LOG_DEBUG(QString(\"Bridgesafe alarmsafe name will be %1\").arg(QString::fromStdString(file_path_)));",
+      "        qDebug() << QString(\"Bridgesafe alarmsafe name will be %1\").arg(QString::fromStdString(file_path_));",
+      "    }",
+      "",
+      "    static void Flush(const QJsonArray &json)",
+      "    {",
+      "        if (file_path_.empty()) return;",
+      "        auto json_str = QJsonDocument(json).toJson(QJsonDocument::Compact);",
+      "        std::ofstream file(file_path_.c_str(), std::ios::app);",
+      "        file << QDateTime::currentDateTime()",
+      "                    .toString(\"yyyy-MM-dd_HH-mm-ss-zzz\")",
+      "                    .toStdString() << \": \"",
+      "             << json_str.toStdString() << std::endl << std::flush;",
+      "    }",
+      "",
+      "    static void Flush(const QJsonObject& json) {",
+      "        if (file_path_.empty()) return;",
+      "        auto json_str = QJsonDocument(json).toJson(QJsonDocument::Compact);",
+      "        std::ofstream file(file_path_.c_str(), std::ios::app);",
+      "        file << QDateTime::currentDateTime()",
+      "                    .toString(\"yyyy-MM-dd_HH-mm-ss-zzz\")",
+      "                    .toStdString() << \": \"",
+      "             << json_str.toStdString() << std::endl << std::flush;",
+      "    }",
+      "",
+      "  private:",
+      "    static inline std::string file_path_;",
+      "    static inline int64_t running_number_ = 1;",
+      "};",
+      "",
+      "void LOG(const QJsonObject request) {",
+      "    JsonWriter::Flush(request);",
+      "}",
+      "",
+      "void LOG(const QJsonArray request) {",
+      "    JsonWriter::Flush(request);",
+      "}",
+      "",
+      "}  // namespace"
+    ],
+    "prefix": "logwriter"
+  },
+  "main": {
+    "body": [
+      "int main (int argc, char *argv[])",
+      "{",
+      "\tstd::cout << ${1:\"Hello world\"} << std::endl;",
+      "\treturn 0;",
+      "}"
+    ],
+    "description": "Main function",
+    "prefix": "main"
+  },
+  "namespace": {
+    "body": [
+      "namespace ${1:theName} {",
+      "${2:Your_Code_Here}",
+      "} // namespace $1"
+    ],
+    "description": "Namespace",
+    "prefix": "namespace"
+  },
+  "namespacea": {
+    "body": [
+      "namespace {",
+      "${2:Your_Code_Here}",
+      "} // namespace (anonymous)"
+    ],
+    "description": "Anonymous namespace",
+    "prefix": "namespacea"
+  },
+  "newatid": {
+    "body": [
+      "#define A_${1:VideoWall} $2",
+      "#define S_$1 \"$1\"",
+      "$3"
+    ],
+    "description": "add new attribute def",
+    "prefix": "newatid"
+  },
+  "opcode": {
+    "body": [
+      "#ifndef OP_${1:DELETE_RECORDS}_H",
+      "#define OP_$1_H",
+      "",
+      "#include \"struct/cache_db.h\"",
+      "#include \"database/transaction.h\"",
+      "",
+      "#include <QJsonObject>",
+      "#include <QJsonArray>",
+      "",
+      "class ${2:OpDeleteRecords} {",
+      "  public:",
+      "    $2(const CacheDb& cache_db, Transaction& trans_data);",
+      "    bool Execute(const QJsonObject& req, QJsonObject& resp);",
+      "",
+      "    struct Request {",
+      "        uint32_t id;",
+      "    };",
+      "",
+      "  private:",
+      "    bool ParseSubRequest();",
+      "    bool TheOperation();",
+      "    void AppendRespond(const QString& err_msg, const QString state);",
+      "",
+      "    const CacheDb& cache_db_;",
+      "    Transaction&   trans_data_;",
+      "",
+      "    QJsonObject sub_req_json_;",
+      "    Request sub_req_;",
+      "    QJsonArray responds_;",
+      "};",
+      "",
+      "#endif  // OP_$1_H"
+    ],
+    "description": "description",
+    "prefix": "opcode_header"
+  },
+  "opcode_src": {
+    "body": [
+      "#include \"opcode/${1:op_delete_records}.h\"",
+      "#include \"helper/resp_helper.h\"",
+      "",
+      "${2:OpDeleteRecords}::$2(const CacheDb& cache_db,",
+      "                                 Transaction&   trans_data) :",
+      "    cache_db_(cache_db), trans_data_(trans_data)",
+      "{}",
+      "",
+      "void $2::AppendRespond(const QString& err_msg, const QString state)",
+      "{",
+      "    if (state != St::Completed) {",
+      "        trans_data_.PopBack();",
+      "    }",
+      "",
+      "    RespondHelper::AppendRespond(sub_req_json_, responds_, err_msg, state);",
+      "}",
+      "",
+      "bool $2::Execute(const QJsonObject& req_json,",
+      "                              QJsonObject&       resp_json)",
+      "{",
+      "    QString data_source = \"runtime\";",
+      "    QString err_msg     = \"\";",
+      "    if (req_json.contains(\"dataSource\")) {",
+      "        data_source = req_json[\"dataSource\"].toString().toLower();",
+      "    }",
+      "",
+      "    if (!req_json.contains(\"requests\")) {",
+      "        err_msg = \"requests field is required\";",
+      "        AppendRespond(err_msg, St::InvalidParameter);",
+      "    }",
+      "",
+      "    if (err_msg.isEmpty() && req_json.contains(\"requests\")) {",
+      "        auto req_array = req_json[\"requests\"].toArray();",
+      "        for (const auto& req : req_array) {",
+      "            sub_req_      = {};",
+      "            sub_req_json_ = req.toObject();",
+      "            if (ParseSubRequest() && TheOperation()) {",
+      "                AppendRespond(\"\", St::Completed);",
+      "            }",
+      "        }",
+      "    }",
+      "",
+      "    RespondHelper::GenerateResponse(responds_, err_msg, resp_json);",
+      "    return true;",
+      "}",
+      "",
+      "bool $2::ParseSubRequest()",
+      "{",
+      "    return true;",
+      "}",
+      "",
+      "bool $2::TheOperation()",
+      "{",
+      "    return true;",
+      "}"
+    ],
+    "prefix": "opcode_src"
+  },
+  "printAlarmRow": {
+    "body": [
+      "namespace {",
+      "",
+      "void PrintRow(const AlarmMsgHandler::AlarmMsgRow& row) {",
+      "    qDebug() << \"=============================================================================\";",
+      "    qDebug() << \"rowid:\" << row.rowid.c_str();",
+      "    qDebug() << \"uuid:\" << row.uuid.c_str();",
+      "    qDebug() << \"parent_id:\" << row.parent_id;",
+      "    qDebug() << \"src_time:\" << DateTimeUtil::XTimeValToSQLString(row.src_time).c_str();",
+      "    qDebug() << \"set_time:\" << DateTimeUtil::XTimeValToSQLString(row.set_time).c_str(); ",
+      "    qDebug() << \"normalize_time:\" << DateTimeUtil::XTimeValToSQLString(row.normalize_time).c_str();",
+      "    qDebug() << \"state:\" << row.state.c_str();",
+      "    qDebug() << \"text:\" << row.text.c_str();",
+      "    qDebug() << \"value_string:\" << row.value_string.c_str();",
+      "    qDebug() << \"category:\" << row.category.c_str();",
+      "    qDebug() << \"name:\" << row.name.c_str();",
+      "    qDebug() << \"description:\" << row.description.c_str();",
+      "    qDebug() << \"ack_tiers:\" << row.ack_tiers;",
+      "    qDebug() << \"normal_state:\" << row.normal_state;",
+      "    qDebug() << \"auto_ack:\" << row.auto_ack;",
+      "    qDebug() << \"ack_previous_alarm:\" << row.ack_previous_alarm;",
+      "    qDebug() << \"severity_level:\" << row.severity_level;",
+      "    qDebug() << \"text_colour:\" << row.text_colour.c_str();",
+      "    qDebug() << \"background_colour:\" << row.background_colour.c_str();",
+      "    qDebug() << \"blinking:\" << row.blinking;",
+      "    qDebug() << \"blink_text_colour1:\" << row.blink_text_colour1.c_str();",
+      "    qDebug() << \"blink_bg_colour1:\" << row.blink_bg_colour1.c_str();",
+      "    qDebug() << \"blink_text_colour2:\" << row.blink_text_colour2.c_str();",
+      "    qDebug() << \"blink_bg_colour2:\" << row.blink_bg_colour2.c_str();",
+      "    qDebug() << \"audio:\" << row.audio.c_str();",
+      "    qDebug() << \"alarm_type:\" << row.alarm_type.c_str();",
+      "    qDebug() << \"deadband:\" << row.deadband;",
+      "    qDebug() << \"on_delay:\" << row.on_delay;",
+      "    qDebug() << \"off_delay:\" << row.off_delay;",
+      "    qDebug() << \"sampling_rate:\" << row.sampling_rate;",
+      "    qDebug() << \"rate_of_change:\" << row.rate_of_change;",
+      "    qDebug() << \"enable_ack:\" << row.enable_ack;",
+      "    qDebug() << \"enable_shelve:\" << row.enable_shelve;",
+      "    qDebug() << \"enable_maintenance:\" << row.enable_maintenance;",
+      "    qDebug() << \"reactivation_count:\" << row.reactivation_count;",
+      "    qDebug() << \"tag_name:\" << row.tag_name.c_str();",
+      "    qDebug() << \"reference_name:\" << row.reference_name.c_str();",
+      "    qDebug() << \"tag_description:\" << row.tag_description.c_str();",
+      "    qDebug() << \"flag_temp_manually_set:\" << row.flag_temp_manually_set;",
+      "    qDebug() << \"flag_manually_set:\" << row.flag_manually_set;",
+      "    qDebug() << \"flag_blocked:\" << row.flag_blocked;",
+      "    qDebug() << \"flag_control_inhibit:\" << row.flag_control_inhibit;",
+      "    qDebug() << \"flag_alarm_inhibit:\" << row.flag_alarm_inhibit;",
+      "    qDebug() << \"flag_telem_fail:\" << row.flag_telem_fail;",
+      "    qDebug() << \"flag_test_mode:\" << row.flag_test_mode;",
+      "    qDebug() << \"flag_point_fault:\" << row.flag_point_fault;",
+      "    qDebug() << \"flag_unreasonable:\" << row.flag_unreasonable;",
+      "    qDebug() << \"flag_not_refresh:\" << row.flag_not_refresh;",
+      "    qDebug() << \"flag_invalid:\" << row.flag_invalid;",
+      "    qDebug() << \"flag_disable:\" << row.flag_disable;",
+      "    qDebug() << \"progress_status:\" << row.progress_status;",
+      "    qDebug() << \"disable_scan:\" << row.disable_scan;",
+      "    qDebug() << \"flag_disable_scan:\" << row.flag_disable_scan;",
+      "    qDebug() << \"safe_flag:\" << row.safe_flag;",
+      "    qDebug() << \"=============================================================================\";",
+      "}",
+      "",
+      "} // namespace (anonymous)"
+    ],
+    "prefix": "printAlarmRow"
+  },
+  "printResponseDataRow": {
+    "body": [
+      "namespace {",
+      "",
+      "void PrintRow(const ResponseDataHandler::ResponseDataRow& row)",
+      "{",
+      "    qDebug() << \"==========================================================\";",
+      "    qDebug() << \"UUID:\"         << row.uuid.c_str();",
+      "    qDebug() << \"UserID:\"       << row.user_id;",
+      "    qDebug() << \"SetTime:\"      << DateTimeUtil::XTimeValToSQLString(row.set_time).c_str();",
+      "    qDebug() << \"ShelveTimeout:\"<< DateTimeUtil::XTimeValToSQLString(row.shelve_timeout).c_str();",
+      "    qDebug() << \"UserName:\"     << row.user_name.c_str();",
+      "    qDebug() << \"UserHost:\"     << row.user_host.c_str();",
+      "    qDebug() << \"State:\"        << row.state.c_str();",
+      "    qDebug() << \"==========================================================\";",
+      "}",
+      "",
+      "} // namespace (anonymous)"
+    ],
+    "prefix": "printResponseDataRow"
+  },
+  "qclass": {
+    "body": [
+      "#include <QObject>",
+      "",
+      "class ${1:className} : public QObject{",
+      "\tQ_OBJECT",
+      "",
+      "\tpublic:",
+      "\t\texplicit $1();",
+      "",
+      "\tsignals:",
+      "\t\tvoid Connected();",
+      "",
+      "\tprivate slots:",
+      "\t\tvoid OnNotification();",
+      "};"
+    ],
+    "description": "Class for QObject",
+    "prefix": "qclass"
+  },
+  "qdebug": {
+    "body": [
+      "qDebug() << ${1:__FUNCTION__};"
+    ],
+    "description": "description",
+    "prefix": "qdebug"
+  },
+  "qstring": {
+    "body": [
+      "auto ${1:varName} = QString{\"${2:Your String}\"};"
+    ],
+    "description": "QString",
+    "prefix": "qstring"
+  },
+  "query": {
+    "body": [
+      "auto query = QString(\"select ${1:%1} from ${2:%2} ${3:where %3 == '%4'}\")",
+      "\t\t\t\t .arg(${4:name})"
+    ],
+    "description": "Query",
+    "prefix": "query"
+  },
+  "randomString": {
+    "body": [
+      "QString generateRandomString(int length) {",
+      "    const QString possibleCharacters(\"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\");",
+      "    QString randomString;",
+      "    for (int i = 0; i < length; ++i) {",
+      "        int index = QRandomGenerator::global()->bounded(possibleCharacters.length());",
+      "        randomString.append(possibleCharacters.at(index));",
+      "    }",
+      "    return randomString;",
+      "}"
+    ],
+    "description": "description",
+    "prefix": "randomString"
+  },
+  "rapidjson": {
+    "body": [
+      "json_writer.Key(\"${1:opCode}\");",
+      "json_writer.${2:String}(\"${3:OpDbDump}\");"
+    ],
+    "prefix": "rapidjson"
+  },
+  "reference": {
+    "body": [
+      "const auto &${1:variableName} = ${2:source_variable};"
+    ],
+    "description": "Reference",
+    "prefix": "reference"
+  },
+  "scopebenchmark": {
+    "body": [
+      "#include <chrono>",
+      "#include <iomanip>",
+      "#include <iostream>",
+      "#include <string>",
+      "",
+      "class ScopeBenchmark {",
+      "  public:",
+      "    explicit ScopeBenchmark(const std::string &function_name) :",
+      "        m_function_name(function_name)",
+      "    { }",
+      "",
+      "    ~ScopeBenchmark()",
+      "    {",
+      "        auto end = std::chrono::high_resolution_clock::now();",
+      "        auto time_taken =",
+      "            std::chrono::duration_cast<std::chrono::microseconds>(end - m_start)",
+      "                .count();",
+      "",
+      "        std::cout << std::setw(16) << std::left << \"bench_test | \"",
+      "                  << std::setw(40) << std::left << m_function_name.c_str()",
+      "                  << \" >>>>>>> \" << std::setw(9) << std::right << time_taken",
+      "                  << \" us\" << \" (\" << time_taken / 1000 << \" ms)\";",
+      "",
+      "        std::cout << std::endl;",
+      "    }",
+      "",
+      "  private:",
+      "    std::chrono::time_point<std::chrono::high_resolution_clock> m_start =",
+      "        std::chrono::high_resolution_clock::now();",
+      "    std::string m_function_name;",
+      "};"
+    ],
+    "description": "description",
+    "prefix": "scopebenchmark"
+  },
+  "selectQuery": {
+    "body": [
+      "auto db = db_construct_.Querier(db_proc_);",
+      "if (auto query = QString(\"${1:select ID, TagName from Tag}\")$2;",
+      "        !db->SelectQuery(query))",
+      "{",
+      "    AppendRespond(\"Error executing selectQuery\", St::RtdbError);",
+      "    return;",
+      "}",
+      "",
+      "while (db->HasNextRow()) {",
+      "    ${3:auto tag_id = db->GetColumnDataAsRowId();",
+      "    auto tag_name = db->GetColumnDataAsString();}",
+      "}$0"
+    ],
+    "description": "Rtdb Select Query",
+    "prefix": "selectQuery"
+  },
+  "sendpacket": {
+    "body": [
+      "if (auto size_mb = bytes.length() / 1024.0 / 1024.0; size_mb >= 1)",
+      "    qDebug() << QString(\"%1 from %2:%3 --> %4MB reply. uid:%5\")",
+      "                    .arg(resp[\"opCode\"].toString())",
+      "                    .arg(client->socket->peerAddress().toString())",
+      "                    .arg(client->socket->peerPort())",
+      "                    .arg(QString::number(size_mb, 'f', 2))",
+      "                    .arg(uid);"
+    ],
+    "prefix": "sendpacket"
+  },
+  "singleShot": {
+    "body": [
+      "QTimer::singleShot(1000, [${2:this}]() {",
+      "\t${1:qDebug() << \"Single shot timeout slot\";}",
+      "});"
+    ],
+    "description": "Single shot with lambda",
+    "prefix": "singleShot"
+  },
+  "staticconstexpr": {
+    "body": [
+      "static constexpr auto ${1:columns} = \"${2:CreatedTime, LogBookInfoID}\";"
+    ],
+    "description": "Static constexpr",
+    "prefix": "staticconstexpr"
+  },
+  "stringToJson": {
+    "body": "QJsonDocument::fromJson(${1:theString}.toUtf8()).object()",
+    "description": "description",
+    "prefix": "stringToJson"
+  },
+  "string_comparer": {
+    "body": [
+      "map[\"${1:ReferenceName}==\"] = [](const TagContainer& row, const ValueWrapper& value) { return IsMatchingString(row.${2:reference_name}, value.string_val); };",
+      "$0"
+    ],
+    "description": "description",
+    "prefix": "string_comparer"
+  },
+  "struct": {
+    "body": [
+      "struct ${1:structName} {",
+      "\t$0",
+      "};"
+    ],
+    "description": "Struct",
+    "prefix": "struct"
+  },
+  "switch": {
+    "body": [
+      "switch (${1:item}){",
+      "\tcase ${2:caseValue}:",
+      "\t\t${3:your code}",
+      "\t\tbreak;",
+      "\tdefault:",
+      "\t\tbreak;",
+      "}"
+    ],
+    "description": "Switch case",
+    "prefix": "switch"
+  },
+  "temp_str": {
+    "body": [
+      "temp_str.c_str();"
+    ],
+    "description": "description",
+    "prefix": "temp_str"
+  },
+  "try": {
+    "body": [
+      "try {",
+      "\t$0",
+      "} catch (const std::exception &ex) {",
+      "}"
+    ],
+    "description": "Try and catch block",
+    "prefix": "try"
+  },
+  "updateQuery": {
+    "body": [
+      "auto db = db_construct_.Updater(db_proc_, ${1:current_request_.rowid});",
+      "",
+      "db->InsertColumnDataForString(${2:A_LotoComment}, ${3:current_request_.comment});",
+      "",
+      "if (!db->Commit()) {",
+      "    AppendRespond(${4:\"Fail to update data.\"}, St::RtdbError);",
+      "    return false;",
+      "}$0"
+    ],
+    "description": "description",
+    "prefix": "updateQuery"
+  },
+  "usingAlias": {
+    "body": [
+      "using ${1:NewName} = ${2:OriginalName};"
+    ],
+    "description": "Create an alias",
+    "prefix": "usingAlias"
+  },
+  "usingnamespace": {
+    "body": [
+      "using ${1:namespace} ${2:std};"
+    ],
+    "description": "Using namespace",
+    "prefix": "usingnamespace"
+  },
+  "uwebsocket_ws": {
+    "body": [
+      "#include <uwebsockets/App.h>",
+      "#include <iostream>",
+      "",
+      "using namespace uWS;",
+      "",
+      "int main() {",
+      "    struct UserData {",
+      "        int some_value = 0;",
+      "    };",
+      "",
+      "    App().ws<UserData>(\"/*\", App::WebSocketBehavior<UserData>{",
+      "        uWS::SHARED_COMPRESSOR,",
+      "        16 * 1024,",
+      "        10,",
+      "        1 * 1024 * 1024,",
+      "        false,",
+      "        false,",
+      "        true,",
+      "        0,",
+      "        nullptr,",
+      "        [](auto *ws) {",
+      "            // Handle connection open",
+      "        },",
+      "        [](auto *ws, std::string_view message, uWS::OpCode opCode) {",
+      "            ws->send(message, opCode, true);",
+      "        },",
+      "        nullptr,",
+      "        [](auto *ws) {",
+      "            // Handle backpressure drain",
+      "        },",
+      "        [](auto *ws, std::string_view message) {",
+      "            // Handle ping event",
+      "        },",
+      "        [](auto *ws, std::string_view message) {",
+      "            // Handle pong event",
+      "        },",
+      "        nullptr,",
+      "        [](auto *ws, int code, std::string_view message) {",
+      "            // Handle connection close",
+      "        }",
+      "    }).listen(9001, [](auto *listen_socket) {",
+      "        if (listen_socket) {",
+      "            std::cout << \"Listening on port \" << 9001 << std::endl;",
+      "        }",
+      "    }).run();",
+      "}"
+    ],
+    "prefix": "uwebsocket_ws"
+  },
+  "validator_lambda": {
+    "body": [
+      "QHash<QString, Validator::ValidatorLambda> validator_lambdas;"
+    ],
+    "description": "description",
+    "prefix": "validator_lambda"
+  },
+  "vector": {
+    "body": [
+      "vector<${1:size}, ${2:default_value}>"
+    ],
+    "description": "description",
+    "prefix": "vector"
+  },
+  "wajib": {
+    "body": [
+      "if (${1:sub_request_json_}.contains(\"${2:username}\") && $1[\"$2\"].is${3:String}()) {",
+      "    current_request_.$2 = $1[\"$2\"].to$3();",
+      "} else {",
+      "    AppendRespond(",
+      "        \"Invalid Request. $2 is required and it need to be $3.\",",
+      "        St::InvalidParameter);",
+      "    return false;",
+      "}"
+    ],
+    "description": "check for wajib field",
+    "prefix": "wajib"
+  }
+}

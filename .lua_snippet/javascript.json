@@ -1,0 +1,34 @@
+{
+    "vueMount": {
+        "prefix": "vueMount",
+        "body": [
+            "const app = Vue.createApp({",
+            "    data() {",
+            "        return {",
+            "            $2",
+            "        };",
+            "    },",
+            "    methods: {",
+            "        $3",
+            "    },",
+            "});",
+            "",
+            "app.mount('#${1:html_id}');"
+        ],
+        "description": "description"
+    },
+    "vBase": {
+        "prefix": "vBase",
+        "body": [
+            "import { createApp } from 'vue';",
+            "",
+            "import App from './App.vue';",
+            "import ${1:BaseBadge} from './components/$1.vue';",
+            "",
+            "const app = createApp(App);",
+            "app.component('${2:base-badge}', $1);",
+            "app.mount('#app');"
+        ],
+        "description": "description"
+    }
+}

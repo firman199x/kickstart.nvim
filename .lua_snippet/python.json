@@ -1,0 +1,29 @@
+{
+    "import_basic": {
+        "prefix": "import_basic",
+        "body": [
+            "import numpy as np",
+            "import matplotlib.pyplot as plt",
+            "import pandas as pd"
+        ],
+        "description": "Import mostly used libraries"
+    },
+    "read_csv": {
+        "prefix": "read_csv",
+        "body": [
+            "dataset = pd.read_csv('Data.csv')",
+            "X = dataset.iloc[:, :-1].values",
+            "y = dataset.iloc[:, -1].values"
+        ],
+        "description": "read csv file than split it into x annd y"
+    },
+    "split_train_test": {
+        "prefix": "split_train_test",
+        "body": [
+            "# Splitting the dataset into the Training set and Test set",
+            "from sklearn.model_selection import train_test_split",
+            "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size = 0.2, random_state = 0)"
+        ],
+        "description": "Split the dataset into the Training set and Test set"
+    }
+}

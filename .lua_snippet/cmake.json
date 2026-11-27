@@ -1,0 +1,245 @@
+{
+  "bridge": {
+    "body": [
+      "add_subdirectory(src/lib/xsys)",
+      "add_subdirectory(src/lib/xrtdb)",
+      "add_subdirectory(src/lib/xrtdbwrapper)",
+      "add_subdirectory(src/lib/xtaglib)",
+      "add_subdirectory(src/lib/xrequest)",
+      "add_subdirectory(src/database/xrtdb)",
+      "add_subdirectory(src/lib/xlog)",
+      "add_subdirectory(src/lib/xbridge)",
+      "add_subdirectory(src/system/xdataserver)"
+    ],
+    "description": "bridge cmaek",
+    "prefix": "bridge"
+  },
+  "bridgesafe": {
+    "body": [
+      "add_subdirectory(src/lib/xsyssafe)",
+      "add_subdirectory(src/lib/xrtdbsafe)",
+      "add_subdirectory(src/database/xrtdbsafe)",
+      "add_subdirectory(src/system/xdataserversafe)",
+      "add_subdirectory(src/lib/xtagsafe)",
+      "add_subdirectory(src/lib/xrequestsafe)",
+      "add_subdirectory(src/lib/xbridgesafe)",
+      "add_subdirectory(src/lib/xlogsafe)"
+    ],
+    "description": "cmake config for taglib development",
+    "prefix": "bridgesafe"
+  },
+  "compile_json": {
+    "body": [
+      "set(QT_QML_GENERATE_QMLLS_INI ON)",
+      "set(CMAKE_EXPORT_COMPILE_COMMANDS ON)"
+    ],
+    "description": "description",
+    "prefix": "compile_json"
+  },
+  "configsafe": {
+    "body": [
+      "add_subdirectory(src/lib/xsyssafe)",
+      "add_subdirectory(src/lib/xrtdbsafe)",
+      "add_subdirectory(src/system/xdataserversafe)",
+      "",
+      "add_subdirectory(src/lib/xlogsafe)",
+      "add_subdirectory(src/lib/xrequestsafe)",
+      "",
+      "add_subdirectory(src/lib/xtagsafe)",
+      "add_subdirectory(src/lib/xalarmsafe)",
+      "add_subdirectory(src/lib/xauthsafe)",
+      "add_subdirectory(src/lib/xcommsafe)",
+      "add_subdirectory(src/lib/xgeneralsafe)",
+      "",
+      "add_subdirectory(src/database/xrtdbsafe)",
+      "",
+      "add_subdirectory(src/tools/graphics/xconfigsafe)"
+    ],
+    "description": "cmake config for configsafe development",
+    "prefix": "configsafe"
+  },
+  "dataserversafe": {
+    "body": [
+      "add_subdirectory(src/lib/xsyssafe)",
+      "add_subdirectory(src/lib/xrtdbsafe)",
+      "add_subdirectory(src/database/xrtdbsafe)",
+      "add_subdirectory(src/system/xdataserversafe)",
+      "add_subdirectory(src/lib/xrequestsafe)",
+      "add_subdirectory(src/lib/xlogsafe)"
+    ],
+    "description": "description",
+    "prefix": "dataserversafe"
+  },
+  "safe_general": {
+    "body": [
+      "add_subdirectory(src/lib/xsyssafe)",
+      "add_subdirectory(src/lib/xrtdbsafe)",
+      "add_subdirectory(src/database/xrtdbsafe)",
+      "add_subdirectory(src/system/xdataserversafe)",
+      "add_subdirectory(src/lib/xgeneralsafe)",
+      "add_subdirectory(src/lib/xrequestsafe)",
+      "add_subdirectory(src/lib/xlogsafe)",
+      "add_subdirectory(src/lib/xauthsafe)"
+    ],
+    "description": "tagsafe + all needed by dataserversafe safegeneral",
+    "prefix": "safe_general"
+  },
+  "safeplugin": {
+    "body": [
+      "add_subdirectory(src/lib/xalarmsafe)",
+      "add_subdirectory(src/lib/xauthsafe)",
+      "add_subdirectory(src/lib/xbridgesafe)",
+      "add_subdirectory(src/lib/xcommsafe)",
+      "add_subdirectory(src/lib/xfilesafe)",
+      "add_subdirectory(src/lib/xgeneralsafe)",
+      "add_subdirectory(src/lib/xlogsafe)",
+      "add_subdirectory(src/lib/xrequestsafe)",
+      "add_subdirectory(src/lib/xtagsafe)"
+    ],
+    "description": "description",
+    "prefix": "safeplugin"
+  },
+  "taglib": {
+    "body": [
+      "add_subdirectory(src/lib/xsys)",
+      "add_subdirectory(src/lib/xrtdb)",
+      "add_subdirectory(src/lib/xrtdbwrapper)",
+      "add_subdirectory(src/lib/xtaglib)",
+      "add_subdirectory(src/lib/xrequest)",
+      "add_subdirectory(src/database/xrtdb)",
+      "add_subdirectory(src/lib/xlog)",
+      "add_subdirectory(src/system/xdataserver)"
+    ],
+    "description": "cmake config for taglib developement",
+    "prefix": "taglib"
+  },
+  "taglib_full": {
+    "body": [
+      "add_subdirectory(src/database/xrtdb)",
+      "add_subdirectory(src/system/xdataserver)",
+      "",
+      "add_subdirectory(src/lib/xsys)",
+      "add_subdirectory(src/lib/xrtdb)",
+      "add_subdirectory(src/lib/xrequest)",
+      "add_subdirectory(src/lib/xlog)",
+      "",
+      "add_subdirectory(src/lib/xrtdbwrapper)",
+      "add_subdirectory(src/lib/xopclib)",
+      "add_subdirectory(src/lib/xtaglib)",
+      "add_subdirectory(src/lib/xbridge)",
+      "add_subdirectory(src/lib/xproject)",
+      "add_subdirectory(src/lib/xvar)"
+    ],
+    "description": "description",
+    "prefix": "taglib_full"
+  },
+  "tagsafe": {
+    "body": [
+      "add_subdirectory(src/lib/xsyssafe)",
+      "add_subdirectory(src/lib/xrtdbsafe)",
+      "add_subdirectory(src/database/xrtdbsafe)",
+      "add_subdirectory(src/system/xdataserversafe)",
+      "add_subdirectory(src/lib/xtagsafe)",
+      "add_subdirectory(src/lib/xrequestsafe)",
+      "add_subdirectory(src/lib/xlogsafe)",
+      "",
+      "enable_testing()",
+      "add_subdirectory(src/lib/xtagsafe/test)"
+    ],
+    "description": "cmake config for tagsafe development",
+    "prefix": "tagsafe"
+  },
+  "uwebsocket_ws": {
+    "body": [
+      "# Minimum required version of CMake",
+      "cmake_minimum_required(VERSION 3.10)",
+      "",
+      "# Project name and language",
+      "project(uWssTest LANGUAGES CXX)",
+      "",
+      "set(CMAKE_TOOLCHAIN_FILE \"C:/Users/firma/Downloads/vcpkg/scripts/buildsystems/vcpkg.cmake\")",
+      "",
+      "# Set the C++ standard",
+      "set(CMAKE_CXX_STANDARD 17)",
+      "set(CMAKE_CXX_STANDARD_REQUIRED True)",
+      "",
+      "# Find the uWebSockets package",
+      "find_package(unofficial-uwebsockets CONFIG REQUIRED)",
+      "",
+      "# Add the executable",
+      "add_executable(uWssTest main.cpp)",
+      "",
+      "target_link_libraries(uWssTest PRIVATE unofficial::uwebsockets::uwebsockets)",
+      "",
+      "# git clone https://github.com/microsoft/vcpkg.git",
+      "# cd vcpkg",
+      "#",
+      "# .\\bootstrap-vcpkg.bat",
+      "# .\\vcpkg integrate install",
+      "# .\\vcpkg install uwebsockets:x64-windows",
+      "#",
+      "# mkdir build",
+      "# cd build",
+      "# cmake .. -DCMAKE_TOOLCHAIN_FILE=C:/Users/firma/Downloads/vcpkg/scripts/buildsystems/vcpkg.cmake",
+      "# cmake --build .",
+      "#",
+      "# find_package(unofficial-uwebsockets CONFIG REQUIRED)",
+      "# target_link_libraries(main PRIVATE unofficial::uwebsockets::uwebsockets)",
+      "#"
+    ],
+    "prefix": "uwebsocket_ws"
+  },
+  "xbridge": {
+    "body": [
+      "",
+      "add_subdirectory(src/lib/xsys)",
+      "add_subdirectory(src/lib/xrtdb)",
+      "add_subdirectory(src/lib/xbridge)",
+      "add_subdirectory(src/lib/xrequest)",
+      "add_subdirectory(src/database/xrtdb)",
+      "add_subdirectory(src/lib/xlog)",
+      "add_subdirectory(src/system/xdataserver)"
+    ],
+    "prefix": "xbridge"
+  },
+  "xentrallauncher": {
+    "body": [
+      "add_subdirectory(src/lib/xsyssafe)",
+      "add_subdirectory(src/lib/xrtdbsafe)",
+      "add_subdirectory(src/database/xrtdbsafe)",
+      "add_subdirectory(src/system/xdataserversafe)",
+      "add_subdirectory(src/lib/xtagsafe)",
+      "add_subdirectory(src/lib/xrequestsafe)",
+      "add_subdirectory(src/lib/xlogsafe)",
+      "add_subdirectory(src/tools/graphics/xentrallauncher)"
+    ],
+    "description": "description",
+    "prefix": "xentrallauncher"
+  },
+  "xhistorian": {
+    "body": [
+      "add_subdirectory(src/lib/xsys)",
+      "add_subdirectory(src/lib/xrtdb)",
+      "add_subdirectory(src/lib/xrequest)",
+      "add_subdirectory(src/database/xrtdb)",
+      "add_subdirectory(src/lib/xlog)",
+      "add_subdirectory(src/system/xhistorian)"
+    ],
+    "prefix": "xhistorian"
+  },
+  "xproject": {
+    "body": [
+      "add_subdirectory(src/lib/xsys)",
+      "add_subdirectory(src/lib/xrtdb)",
+      "add_subdirectory(src/lib/xrtdbwrapper)",
+      "add_subdirectory(src/lib/xtaglib)",
+      "add_subdirectory(src/lib/xproject)",
+      "add_subdirectory(src/lib/xrequest)",
+      "add_subdirectory(src/database/xrtdb)",
+      "add_subdirectory(src/lib/xlog)",
+      "add_subdirectory(src/system/xdataserver)"
+    ],
+    "description": "description",
+    "prefix": "xproject"
+  }
+}

@@ -106,16 +106,16 @@ require("nvim-tree").setup({
 	filters = {
 		dotfiles = true,
 		custom = {
-			"build",
-			"node_modules",
-			".git",
-			".idea",
-			".vscode",
+			"build/",
+			"node_modules/",
+			".git/",
+			".idea/",
+			".vscode/",
 			".clangd",
 			"*.log",
 			"*.ex4",
-			"Release",
-			"Debug",
+			"Release/",
+			"Debug/",
 		},
 	},
 	git = {

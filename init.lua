@@ -51,6 +51,7 @@ do
 	vim.opt.shiftwidth = 4 -- Size of an indent
 	vim.opt.softtabstop = 4 -- Number of spaces that a <Tab> counts for while performing editing operations
 	vim.opt.expandtab = true -- Convert tabs to spaces
+    vim.opt.swapfile = false
 end
 
 -- Consistent diagnostics presentation.
@@ -92,7 +93,7 @@ local function gitbrowse()
 	vim.notify("Copied: " .. url, vim.log.levels.INFO)
 end
 vim.keymap.set("n", "<leader>gh", gitbrowse, { desc = "Open on [G]it[H]ub" })
-vim.api.nvim_create_user_command("GitBrowse", gitbrowse, {})
+-- vim.api.nvim_create_user_command("GitBrowse", gitbrowse, {})
 
 require("kickstart.search")
 

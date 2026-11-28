@@ -8,9 +8,6 @@ require("toggleterm").setup({
 	winbar = { enabled = false },
 })
 
-vim.keymap.set("n", "<C-b>", '<cmd>TermExec cmd="wcompile"<CR>', { desc = "Run wcompile" })
-vim.keymap.set("n", "<F10>", "<cmd>ToggleTerm direction=horizontal size=15<CR>", { desc = "Horizontal terminal" })
-
 vim.api.nvim_create_autocmd("TermOpen", {
 	callback = function()
 		vim.keymap.set("t", "<esc>", [[<C-\><C-n>]], { buffer = 0, desc = "<esc>" })

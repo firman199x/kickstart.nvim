@@ -1,62 +1,67 @@
 {
-    "name": "example-snippets",
-    "contributes": {
-        "snippets": [
-            {
-                "language": [
-                    "all"
-                ],
-                "path": "./all.json"
-            },
-            {
-                "language": [
-                    "cpp"
-                ],
-                "path": "./cpp.json"
-            },
-            {
-                "language": [
-                    "json"
-                ],
-                "path": "./json.json"
-            },
-            {
-                "language": [
-                    "cmake"
-                ],
-                "path": "./cmake.json"
-            },
-            {
-                "language": [
-                    "lua"
-                ],
-                "path": "./lua.json"
-            },
-            {
-                "language": [
-                    "css"
-                ],
-                "path": "./css.json"
-            },
-            {
-                "language": [
-                    "vimwiki"
-                ],
-                "path": "./vimwiki.json"
-            },
-            {
-                "language": [
-                    "javascript"
-                ],
-                "path": "./javascript.json"
-            },
-            {
-                "language": [
-                    "vue"
-                ],
-                "path": "./vue.json"
-            }
-
-        ]
-    }
+  "contributes": {
+    "snippets": [
+      {
+        "language": [
+          "all"
+        ],
+        "path": "./all.json"
+      },
+      {
+        "language": [
+          "cpp"
+        ],
+        "path": "./cpp.json"
+      },
+      {
+        "language": [
+          "json"
+        ],
+        "path": "./json.json"
+      },
+      {
+        "language": [
+          "cmake"
+        ],
+        "path": "./cmake.json"
+      },
+      {
+        "language": [
+          "lua"
+        ],
+        "path": "./lua.json"
+      },
+      {
+        "language": [
+          "css"
+        ],
+        "path": "./css.json"
+      },
+      {
+        "language": [
+          "vimwiki"
+        ],
+        "path": "./vimwiki.json"
+      },
+      {
+        "language": [
+          "javascript"
+        ],
+        "path": "./javascript.json"
+      },
+      {
+        "language": [
+          "vue"
+        ],
+        "path": "./vue.json"
+      },
+      {
+        "language": [
+          "gitconfig"
+        ],
+        "path": "./gitconfig.json"
+      }
+    ]
+  },
+  "name": "example-snippets"
 }

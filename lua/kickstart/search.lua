@@ -94,4 +94,29 @@ do
 			vim.keymap.set("n", "gd", vim.lsp.buf.definition, { buffer = buf, desc = "[G]oto [D]efinition" })
 		end,
 	})
+
+	vim.api.nvim_create_autocmd({ "WinNew", "BufWinEnter" }, {
+		group = vim.api.nvim_create_augroup("fff-preview-no-list", { clear = true }),
+		callback = function()
+			vim.schedule(function()
+				for _, win in ipairs(vim.api.nvim_list_wins()) do
+					if vim.api.nvim_win_is_valid(win) and vim.api.nvim_win_get_config(win).relative ~= "" then
+						local buf = vim.api.nvim_win_get_buf(win)
+						if vim.bo[buf].buftype == "nofile" then
+							vim.wo[win].list = false
+							-- ^M is a literal CR in the text, so 'list' has no effect; conceal it instead
+							if not vim.w[win].fff_cr_concealed then
+								vim.w[win].fff_cr_concealed = true
+								vim.wo[win].conceallevel = 3
+								vim.wo[win].concealcursor = "nvic"
+								vim.api.nvim_win_call(win, function()
+									vim.fn.matchadd("Conceal", "\\r", 100, -1, { conceal = "" })
+								end)
+							end
+						end
+					end
+				end
+			end)
+		end,
+	})
 end

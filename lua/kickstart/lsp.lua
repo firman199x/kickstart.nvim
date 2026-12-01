@@ -42,11 +42,20 @@ do
 
 			opts.desc = "Format selected text"
 			vim.keymap.set("x", "<space>f", function()
-				local data = {
-					start = vim.fn.line("'<"),
-					["end"] = vim.fn.line("'>"),
-				}
-				vim.lsp.buf.format({ range = data, async = true })
+				-- '< and '> are stale while still in visual mode; use live positions
+				local a, b = vim.fn.getpos("v"), vim.fn.getpos(".")
+				if a[2] > b[2] or (a[2] == b[2] and a[3] > b[3]) then
+					a, b = b, a
+				end
+				local mode = vim.fn.mode()
+				local last_line = vim.api.nvim_buf_get_lines(0, b[2] - 1, b[2], false)[1] or ""
+				local end_col = mode == "V" and #last_line or b[3]
+				local start_col = mode == "V" and 0 or a[3] - 1
+				vim.lsp.buf.format({
+					range = { start = { a[2], start_col }, ["end"] = { b[2], end_col } },
+					async = true,
+				})
+				vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<Esc>", true, false, true), "n", false)
 			end, { buffer = event.buf, silent = true })
 
 			vim.keymap.set("n", "<space>f", function()

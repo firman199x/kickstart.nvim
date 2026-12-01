@@ -33,7 +33,7 @@ require("outline").setup({
 		code_actions = "a",
 		fold = "h",
 		unfold = "l",
-		fold_toggle = "<BS>",
+		fold_toggle = "o",
 		fold_toggle_all = "<Tab>",
 		fold_all = "W",
 		unfold_all = "E",

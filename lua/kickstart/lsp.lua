@@ -102,7 +102,7 @@ do
 	local servers = {
 		clangd = {
 			cmd = { "clangd" },
-			filetypes = { "c", "cpp", "objc", "objcpp", "cuda" },
+			filetypes = { "c", "cpp" },
 			handlers = {
 				["textDocument/publishDiagnostics"] = function(_, result, ctx, config)
 					if result.diagnostics then
@@ -110,6 +110,11 @@ do
 							return d.severity == vim.diagnostic.severity.ERROR
 						end, result.diagnostics)
 					end
+
+					vim.diagnostic.config({
+						virtual_text = { current_line = true },
+					})
+
 					vim.lsp.diagnostic.on_publish_diagnostics(_, result, ctx, config)
 				end,
 			},

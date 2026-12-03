@@ -109,6 +109,15 @@ do
 	--  Feel free to add/remove any LSPs that you want here. They will automatically be installed.
 	--  See `:help lsp-config` for information about keys and how to configure
 	local servers = {
+        jedi_language_server = {
+            init_options = {
+                workspace = {
+                    extraPaths = {
+                        "/mnt/c/Users/FSukri/source/repos/3-matic/master/Deployment/python_api",
+                    },
+                },
+            },
+        },
 		clangd = {
 			cmd = { "clangd" },
 			filetypes = { "c", "cpp" },

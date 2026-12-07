@@ -59,3 +59,6 @@ Each module is independent and can be disabled by removing its `require(...)` li
 - If search does not work, run `:lua require("fff.download").download_or_build_binary()`.
 - If a plugin fails to load, check `:messages` and `:checkhealth`.
 - Startup time can be checked with `nvim --startuptime /tmp/startup.log`.
+
+## For my personal usage
+    - MasonInstall jedi==0.19.2

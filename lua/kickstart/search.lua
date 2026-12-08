@@ -64,7 +64,11 @@ do
 		{ desc = "Search current word / selection", silent = true }
 	)
 	vim.keymap.set("n", "<leader>ff", function()
-		require("fff").find_files()
+		require("fff").find_files({
+			preview = {
+				enabled = false,
+			},
+		})
 	end, { desc = "[F]ind [F]iles" })
 	vim.keymap.set("n", "<leader>fg", function()
 		local git_root = vim.fn.system("git rev-parse --show-toplevel 2>/dev/null"):gsub("%s+$", "")

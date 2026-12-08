@@ -85,6 +85,12 @@ M.loaders = {
 		})
 	end,
 
+	tabular = function()
+		vim.pack.add({
+			gh("godlygeek/tabular"),
+		})
+	end,
+
 	theme = function()
 		vim.pack.add({
 			{

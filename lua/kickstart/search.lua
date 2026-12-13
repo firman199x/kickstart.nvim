@@ -100,9 +100,20 @@ do
 	end, { desc = "[F]ind Files in Buffer [D]irectory" })
 
 	vim.keymap.set("n", "<leader>/", function()
+		local buf_path = vim.api.nvim_buf_get_name(0)
+		if buf_path == "" then
+			require("fff").live_grep()
+			return
+		end
+		local dir = vim.fn.fnamemodify(buf_path, ":p:h")
+		require("fff").live_grep({ cwd = dir, title = "Grep (Buffer Dir)" })
+	end, { desc = "[G]rep in Buffer [D]irectory" })
+
+	vim.keymap.set("n", "<leader>//", function()
 		require("fff").live_grep()
 	end, { desc = "[S]earch by [G]rep" })
-	vim.keymap.set("n", "<leader>//", function()
+
+	vim.keymap.set("n", "<leader>///", function()
 		local git_root = vim.fn.system("git rev-parse --show-toplevel 2>/dev/null"):gsub("%s+$", "")
 		if git_root == "" then
 			vim.notify("Not in a git repository", vim.log.levels.WARN)

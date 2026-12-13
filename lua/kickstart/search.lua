@@ -69,7 +69,7 @@ do
 				enabled = false,
 			},
 		})
-	end, { desc = "[F]ind [F]iles" })
+	end, { desc = "[F]ind [G]it Files" })
 	vim.keymap.set("n", "<leader>fg", function()
 		local git_root = vim.fn.system("git rev-parse --show-toplevel 2>/dev/null"):gsub("%s+$", "")
 		if git_root == "" then
@@ -78,6 +78,27 @@ do
 		end
 		require("fff").find_files({ cwd = git_root, title = "Grep (Git Root)" })
 	end, {})
+	vim.keymap.set("n", "<leader>fd", function()
+		local buf_path = vim.api.nvim_buf_get_name(0)
+		if buf_path == "" then
+			-- Same as <leader>ff
+			require("fff").find_files({
+				preview = {
+					enabled = false,
+				},
+			})
+			return
+		end
+		local dir = vim.fn.fnamemodify(buf_path, ":p:h")
+		require("fff").find_files({
+			cwd = dir,
+			title = "Find Files (Buffer Dir)",
+			preview = {
+				enabled = false,
+			},
+		})
+	end, { desc = "[F]ind Files in Buffer [D]irectory" })
+
 	vim.keymap.set("n", "<leader>/", function()
 		require("fff").live_grep()
 	end, { desc = "[S]earch by [G]rep" })

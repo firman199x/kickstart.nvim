@@ -17,12 +17,12 @@ do
 
 			opts.desc = "Go to previous diagnostic"
 			vim.keymap.set("n", "[d", function()
-				vim.diagnostic.jump({ count = -1, float = true })
+				vim.diagnostic.jump({ count = -1, on_jump = vim.diagnostic.open_float })
 			end, opts)
 
 			opts.desc = "Go to next diagnostic"
 			vim.keymap.set("n", "]d", function()
-				vim.diagnostic.jump({ count = 1, float = true })
+				vim.diagnostic.jump({ count = 1, on_jump = vim.diagnostic.open_float })
 			end, opts)
 
 			opts.desc = "Show documentation for what is under cursor"

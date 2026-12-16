@@ -100,6 +100,34 @@ do
 			},
 		})
 	end, { desc = "[F]ind [G]it Files" })
+	-- Empty-query fff results are ranked by frecency. The top 20 are fed back as a brace-glob constraint,
+	-- so the normal fff picker only searches those files.
+	vim.keymap.set("n", "<leader>fr", function()
+		-- file_search's index wait is a no-op until the file_picker module is marked initialized, which otherwise only happens when a picker UI opens
+		require("fff.file_picker").setup()
+		local res = require("fff").file_search("", {
+			max_results = 20,
+			current_file = vim.api.nvim_buf_get_name(0),
+			wait_for_index_ms = 10000, -- block until fff finishes its first scan
+		})
+		local paths = {}
+		for _, item in ipairs(res.items or {}) do
+			local p = item.relative_path
+			if p and not p:find("[%s{},*?%[%]!]") then
+				table.insert(paths, p)
+			end
+		end
+		if #paths == 0 then
+			vim.notify("No frecent files yet", vim.log.levels.INFO)
+			return
+		end
+		require("fff").find_files({
+			query = "{" .. table.concat(paths, ",") .. "} ",
+			title = "Top 20 Frecent Files",
+			preview = { enabled = false },
+		})
+	end, { desc = "[F]ind top 20 f[R]ecent files" })
+
 	vim.keymap.set("n", "<leader>fg", function()
 		local git_root = vim.fn.system("git rev-parse --show-toplevel 2>/dev/null"):gsub("%s+$", "")
 		if git_root == "" then

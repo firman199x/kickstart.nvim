@@ -108,6 +108,20 @@ do
 	-- Enable the following language servers
 	--  Feel free to add/remove any LSPs that you want here. They will automatically be installed.
 	--  See `:help lsp-config` for information about keys and how to configure
+	vim.diagnostic.config({ virtual_text = { current_line = true } })
+
+	-- Drop stale diagnostics for the buffer and ask the server to re-publish by re-sending the full text
+	vim.keymap.set("n", "<space>rd", function()
+		local buf = vim.api.nvim_get_current_buf()
+		vim.diagnostic.reset(nil, buf)
+		for _, c in ipairs(vim.lsp.get_clients({ bufnr = buf })) do
+			c:notify("textDocument/didChange", {
+				textDocument = { uri = vim.uri_from_bufnr(buf), version = vim.lsp.util.buf_versions[buf] or 0 },
+				contentChanges = { { text = table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), "\n") .. "\n" } },
+			})
+		end
+	end, { desc = "Refresh diagnostics" })
+
 	local servers = {
         jedi_language_server = {
             init_options = {
@@ -119,21 +133,25 @@ do
             },
         },
 		clangd = {
-			cmd = { "clangd" },
+			cmd = {
+				"clangd",
+				"--background-index",
+				"--pch-storage=memory",
+				"--limit-results=200",
+				"--clang-tidy=false", -- clang-tidy makes each reparse (and diagnostic refresh) much slower
+				"-j=" .. math.max(2, (vim.uv.available_parallelism() or 4) - 2),
+			},
 			filetypes = { "c", "cpp" },
+			flags = { debounce_text_changes = 300 },
 			handlers = {
-				["textDocument/publishDiagnostics"] = function(_, result, ctx, config)
-					if result.diagnostics then
+				["textDocument/publishDiagnostics"] = function(err, result, ctx, config)
+					if result and result.diagnostics then
 						result.diagnostics = vim.tbl_filter(function(d)
 							return d.severity == vim.diagnostic.severity.ERROR
 						end, result.diagnostics)
 					end
 
-					vim.diagnostic.config({
-						virtual_text = { current_line = true },
-					})
-
-					vim.lsp.diagnostic.on_publish_diagnostics(_, result, ctx, config)
+					vim.lsp.diagnostic.on_publish_diagnostics(err, result, ctx, config)
 				end,
 			},
 		},

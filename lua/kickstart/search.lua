@@ -24,7 +24,32 @@ do
 		lazy_sync = true,
 	}
 
+	-- fff has no filename highlight, so the list window's Normal text (the filename) is remapped to its own group.
+	-- Path and match colors come from hl.directory_path and hl.matched.
+	local function set_fff_highlights()
+		local nf = vim.api.nvim_get_hl(0, { name = "NormalFloat", link = false })
+		vim.api.nvim_set_hl(0, "FFFFileName", { fg = "#e0e0e0", bg = nf.bg })
+		vim.api.nvim_set_hl(0, "FFFPath", { fg = "#7a8aa6", bg = nf.bg, italic = true })
+		vim.api.nvim_set_hl(0, "FFFMatch", { fg = "#1e1e1e", bg = "#ffb454", bold = true })
+	end
+	set_fff_highlights()
+	vim.api.nvim_create_autocmd("ColorScheme", {
+		group = vim.api.nvim_create_augroup("fff-highlights", { clear = true }),
+		callback = set_fff_highlights,
+	})
+
 	require("fff").setup({
+		hl = {
+			directory_path = "FFFPath",
+			matched = "FFFMatch",
+			winhl = {
+				list = "Normal:FFFFileName,FloatBorder:FloatBorder,FloatTitle:Title",
+			},
+		},
+        debug = {
+          enabled = true,
+          show_scores = true,
+        },
 		grep = {
 			modes = { "plain", "regex", "fuzzy" },
 		},

@@ -39,6 +39,11 @@ do
 	})
 
 	require("fff").setup({
+		layout = {
+			height = 0.9,
+			width = 0.9,
+			prompt_position = "top",
+		},
 		hl = {
 			directory_path = "FFFPath",
 			matched = "FFFMatch",

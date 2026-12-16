@@ -33,7 +33,22 @@ do
 			)
 
 			opts.desc = "Fix Error"
-			vim.keymap.set("n", "<space>fx", "<cmd>lua vim.lsp.buf.code_action()<CR>", opts)
+			vim.keymap.set("n", "<space>fx", function()
+				local row = vim.api.nvim_win_get_cursor(0)[1] - 1
+				local diags = vim.lsp.diagnostic.from(vim.diagnostic.get(event.buf, { lnum = row }))
+				vim.lsp.buf.code_action({
+					context = { diagnostics = diags },
+					apply = #diags > 0 and nil or false,
+					filter = function(a)
+						return a.title ~= nil
+					end,
+				})
+				vim.defer_fn(function()
+					if #diags == 0 then
+						vim.notify("No diagnostics on this line; showing general code actions", vim.log.levels.INFO)
+					end
+				end, 0)
+			end, opts)
 
 			opts.desc = "Format the whole file"
 			vim.keymap.set("n", "<space><space>f", function()

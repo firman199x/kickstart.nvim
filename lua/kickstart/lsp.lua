@@ -16,10 +16,14 @@ do
 			vim.keymap.set("n", "<space>d", vim.diagnostic.open_float, opts)
 
 			opts.desc = "Go to previous diagnostic"
-			vim.keymap.set("n", "[d", vim.diagnostic.goto_prev, opts)
+			vim.keymap.set("n", "[d", function()
+				vim.diagnostic.jump({ count = -1, float = true })
+			end, opts)
 
 			opts.desc = "Go to next diagnostic"
-			vim.keymap.set("n", "]d", vim.diagnostic.goto_next, opts)
+			vim.keymap.set("n", "]d", function()
+				vim.diagnostic.jump({ count = 1, float = true })
+			end, opts)
 
 			opts.desc = "Show documentation for what is under cursor"
 			vim.keymap.set("n", "K", vim.lsp.buf.hover, opts)
@@ -131,7 +135,7 @@ do
 		vim.diagnostic.reset(nil, buf)
 		for _, c in ipairs(vim.lsp.get_clients({ bufnr = buf })) do
 			c:notify("textDocument/didChange", {
-				textDocument = { uri = vim.uri_from_bufnr(buf), version = vim.lsp.util.buf_versions[buf] or 0 },
+				textDocument = { uri = vim.uri_from_bufnr(buf), version = vim.b[buf].changedtick },
 				contentChanges = { { text = table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), "\n") .. "\n" } },
 			})
 		end

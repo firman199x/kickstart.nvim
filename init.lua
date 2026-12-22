@@ -125,6 +125,7 @@ require("kickstart.hop")
 require("kickstart.statusline")
 require("kickstart.mini")
 require("kickstart.tabular")
+require("kickstart.copilot")
 -- Lazy-load heavier UI modules on first use.
 vim.keymap.set("n", "<F3>", function()
 	require("kickstart.outline")

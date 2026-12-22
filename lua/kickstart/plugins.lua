@@ -85,6 +85,14 @@ M.loaders = {
 		})
 	end,
 
+	copilot = function()
+		vim.pack.add({
+			gh("zbirenbaum/copilot.lua"),
+			gh("nvim-lua/plenary.nvim"),
+			gh("CopilotC-Nvim/CopilotChat.nvim"),
+		})
+	end,
+
 	tabular = function()
 		vim.pack.add({
 			gh("godlygeek/tabular"),

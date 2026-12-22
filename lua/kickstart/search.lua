@@ -52,8 +52,8 @@ do
 			},
 		},
         debug = {
-          enabled = true,
-          show_scores = true,
+          enabled = false,
+          show_scores = false,
         },
 		grep = {
 			modes = { "plain", "regex", "fuzzy" },

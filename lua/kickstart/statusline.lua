@@ -1,4 +1,10 @@
-require("kickstart.plugins").load("statusline")
+local util = require("kickstart.util")
+
+util.add_plugins({
+	util.gh("nvim-lualine/lualine.nvim"),
+	util.gh("romgrk/barbar.nvim"),
+	util.gh("echasnovski/mini.nvim"),
+})
 
 local lualine = require("lualine")
 

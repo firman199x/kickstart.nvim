@@ -1,4 +1,10 @@
-require("kickstart.plugins").load("copilot")
+local util = require("kickstart.util")
+
+util.add_plugins({
+	util.gh("zbirenbaum/copilot.lua"),
+	util.gh("nvim-lua/plenary.nvim"),
+	util.gh("CopilotC-Nvim/CopilotChat.nvim"),
+})
 
 -- WSL1 can't exec the bundled native server, so use the npm one via a user-local Node
 local node_bin = vim.fn.expand("~/.local/node/bin")

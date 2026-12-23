@@ -1,4 +1,10 @@
-require("kickstart.plugins").load("file-tree")
+local util = require("kickstart.util")
+
+util.add_plugins({
+	util.gh("nvim-tree/nvim-tree.lua"),
+	util.gh("echasnovski/mini.nvim"),
+})
+
 require("mini.icons").setup()
 require("mini.icons").mock_nvim_web_devicons()
 

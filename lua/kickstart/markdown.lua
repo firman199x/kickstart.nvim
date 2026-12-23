@@ -1,4 +1,11 @@
-require("kickstart.plugins").load("markdown")
+local util = require("kickstart.util")
+
+util.add_plugins({
+	util.gh("epwalsh/obsidian.nvim"),
+	util.gh("nvim-lua/plenary.nvim"),
+	util.gh("OXY2DEV/markview.nvim"),
+	util.gh("tadmccorkle/markdown.nvim"),
+})
 
 vim.api.nvim_create_autocmd("FileType", {
 	pattern = "markdown",

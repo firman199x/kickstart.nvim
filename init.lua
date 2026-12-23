@@ -74,10 +74,39 @@ vim.diagnostic.config({
 	},
 })
 
-require("kickstart.keymaps")
-require("kickstart.function")
+-- Feature toggles. Each module declares its own plugins with util.add_plugins().
+local enabled = {
+	keymaps = true,
+	["function"] = true,
+	colorscheme = true,
+	search = true,
+	lsp = true,
+	completion = true,
+	git = true,
+	hop = true,
+	statusline = true,
+	mini = true,
+	tabular = true,
+	bookmarks = true,
+	calltree = true,
+	cpp_lsp = true,
+	markdown = true,
+	outline = true,
+	["file-tree"] = true,
+	terminal = true,
+	copilot = true,
+	sonarqube = false,
+	theme = false,
+}
 
-local gh = require("kickstart.util").gh
+local function load(name)
+	if enabled[name] then
+		require("kickstart." .. name)
+	end
+end
+
+load("keymaps")
+load("function")
 
 local function gitbrowse()
 	local git_root = vim.fn.system("git rev-parse --show-toplevel 2>/dev/null"):gsub("%s+$", "")
@@ -106,64 +135,73 @@ end
 vim.keymap.set("n", "<leader>gh", gitbrowse, { desc = "Open on [G]it[H]ub" })
 -- vim.api.nvim_create_user_command("GitBrowse", gitbrowse, {})
 
-require("kickstart.search")
-
-require("kickstart.lsp")
-
-require("kickstart.completion")
-
-require("kickstart.plugins").load("init")
+load("search")
+load("lsp")
+load("completion")
+load("git")
+load("colorscheme")
 
 -- Load filetype-specific modules lazily to keep startup lean.
-vim.api.nvim_create_autocmd("FileType", {
-	pattern = { "c", "cpp", "objc", "objcpp", "cuda" },
-	once = true,
-	callback = function()
-		require("kickstart.cpp_lsp")
-	end,
-})
-
-vim.api.nvim_create_autocmd("FileType", {
-	pattern = "markdown",
-	once = true,
-	callback = function()
-		require("kickstart.markdown")
-	end,
-})
-
-require("kickstart.hop")
-require("kickstart.statusline")
-require("kickstart.mini")
-require("kickstart.tabular")
-require("kickstart.copilot")
--- Lazy-load heavier UI modules on first use.
-vim.keymap.set("n", "<F3>", function()
-	require("kickstart.outline")
-	vim.cmd("Outline")
-end, { desc = "Toggle Outline" })
-
-vim.keymap.set("n", "<C-n>", function()
-	require("kickstart.file-tree")
-	vim.cmd("NvimTreeToggle")
-end, { desc = "Toggle NvimTree" })
-
-local load_terminal = function()
-	require("kickstart.terminal")
+if enabled.cpp_lsp then
+	vim.api.nvim_create_autocmd("FileType", {
+		pattern = { "c", "cpp", "objc", "objcpp", "cuda" },
+		once = true,
+		callback = function()
+			require("kickstart.cpp_lsp")
+		end,
+	})
 end
-vim.keymap.set("n", "<F12>", function()
-	load_terminal()
-	vim.cmd("ToggleTerm direction=float")
-end, { desc = "Toggle floating terminal" })
-vim.api.nvim_create_user_command("VTerm", function()
-	load_terminal()
-	vim.cmd("ToggleTerm direction=vertical size=80")
-end, {})
-vim.api.nvim_create_user_command("HTerm", function()
-	load_terminal()
-	vim.cmd("ToggleTerm direction=horizontal size=80")
-end, {})
 
-require("kickstart.bookmarks")
-require("kickstart.calltree")
-vim.cmd.colorscheme("catppuccin")
--- require("kickstart.theme")
+if enabled.markdown then
+	vim.api.nvim_create_autocmd("FileType", {
+		pattern = "markdown",
+		once = true,
+		callback = function()
+			require("kickstart.markdown")
+		end,
+	})
+end
+
+load("hop")
+load("statusline")
+load("mini")
+load("tabular")
+
+-- Lazy-load heavier UI modules on first use.
+if enabled.outline then
+	vim.keymap.set("n", "<F3>", function()
+		require("kickstart.outline")
+		vim.cmd("Outline")
+	end, { desc = "Toggle Outline" })
+end
+
+if enabled["file-tree"] then
+	vim.keymap.set("n", "<C-n>", function()
+		require("kickstart.file-tree")
+		vim.cmd("NvimTreeToggle")
+	end, { desc = "Toggle NvimTree" })
+end
+
+if enabled.terminal then
+	local load_terminal = function()
+		require("kickstart.terminal")
+	end
+	vim.keymap.set("n", "<F12>", function()
+		load_terminal()
+		vim.cmd("ToggleTerm direction=float")
+	end, { desc = "Toggle floating terminal" })
+	vim.api.nvim_create_user_command("VTerm", function()
+		load_terminal()
+		vim.cmd("ToggleTerm direction=vertical size=80")
+	end, {})
+	vim.api.nvim_create_user_command("HTerm", function()
+		load_terminal()
+		vim.cmd("ToggleTerm direction=horizontal size=80")
+	end, {})
+end
+
+load("bookmarks")
+load("calltree")
+load("copilot")
+load("sonarqube")
+load("theme")

@@ -1,6 +1,11 @@
-local gh = require("kickstart.util").gh
+local util = require("kickstart.util")
 
-require("kickstart.plugins").load("completion")
+util.add_plugins({
+	{ src = util.gh("L3MON4D3/LuaSnip"), version = vim.version.range("2.*") },
+	util.gh("rafamadriz/friendly-snippets"),
+	util.gh("chrisgrieser/nvim-scissors"),
+	{ src = util.gh("saghen/blink.cmp"), version = vim.version.range("1.*") },
+})
 
 local ls = require("luasnip")
 ls.setup({})

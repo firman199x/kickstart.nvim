@@ -1,4 +1,8 @@
-require("kickstart.plugins").load("hop")
+local util = require("kickstart.util")
+
+util.add_plugins({
+	util.gh("Borber/hop.nvim"),
+})
 
 require("hop").setup({
 	multi_windows = false,

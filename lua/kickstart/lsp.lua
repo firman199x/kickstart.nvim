@@ -1,4 +1,11 @@
-local gh = require("kickstart.util").gh
+local util = require("kickstart.util")
+
+util.add_plugins({
+	util.gh("neovim/nvim-lspconfig"),
+	util.gh("mason-org/mason.nvim"),
+	util.gh("mason-org/mason-lspconfig.nvim"),
+	util.gh("WhoIsSethDaniel/mason-tool-installer.nvim"),
+})
 
 -- ============================================================
 -- SECTION 6: LSP
@@ -194,8 +201,6 @@ do
 			settings = { Lua = { format = { enable = false } } },
 		},
 	}
-
-	require("kickstart.plugins").load("lsp")
 
 	require("mason").setup({})
 	require("mason-tool-installer").setup({ ensure_installed = vim.tbl_keys(servers) })

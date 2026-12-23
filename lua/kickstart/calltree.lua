@@ -1,4 +1,10 @@
-require("kickstart.plugins").load("calltree")
+local util = require("kickstart.util")
+
+util.add_plugins({
+	util.gh("ldelossa/litee.nvim"),
+	util.gh("ldelossa/litee-calltree.nvim"),
+	{ src = util.gh("catppuccin/nvim"), name = "catppuccin" },
+})
 
 -- litee hooks vim.lsp.buf.incoming_calls/outgoing_calls to open its tree UI
 -- vim.lsp.with was removed in newer Neovim; litee-calltree still calls it

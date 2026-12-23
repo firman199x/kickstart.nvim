@@ -1,11 +1,14 @@
-local gh = require("kickstart.util").gh
+local util = require("kickstart.util")
 
 -- ============================================================
 -- SECTION 5: SEARCH & NAVIGATION
 -- fff for file finding/grep, mini.pick for LSP pickers & ui-select
 -- ============================================================
 do
-	require("kickstart.plugins").load("search")
+	util.add_plugins({
+		util.gh("dmtrKovalenko/fff"),
+		util.gh("echasnovski/mini.nvim"),
+	})
 
 	vim.api.nvim_create_autocmd("PackChanged", {
 		group = vim.api.nvim_create_augroup("fff-build", { clear = true }),

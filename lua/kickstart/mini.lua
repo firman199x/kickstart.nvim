@@ -1,5 +1,11 @@
 --------------------- MINI -------------------
 
+local util = require("kickstart.util")
+
+util.add_plugins({
+	util.gh("echasnovski/mini.nvim"),
+})
+
 require("mini.indentscope").setup({
 	symbol = "|",
 	draw = {

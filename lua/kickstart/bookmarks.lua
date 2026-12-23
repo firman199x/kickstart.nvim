@@ -1,4 +1,13 @@
-require("kickstart.plugins").load("bookmarks")
+local util = require("kickstart.util")
+
+util.add_plugins({
+	util.gh("kkharji/sqlite.lua"),
+	util.gh("nvim-lua/plenary.nvim"),
+	util.gh("nvim-telescope/telescope.nvim"),
+	util.gh("stevearc/dressing.nvim"),
+	util.gh("GeorgesAlkhouri/nvim-aider"),
+	{ src = util.gh("LintaoAmons/bookmarks.nvim"), version = "3.2.0" },
+})
 
 -- plugin/bookmarks.lua resets vim.g.bookmarks_config after init.lua, so setup must run after startup
 local function setup()

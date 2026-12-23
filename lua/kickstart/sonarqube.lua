@@ -1,4 +1,8 @@
-require("kickstart.plugins").load("sonarqube")
+local util = require("kickstart.util")
+
+util.add_plugins({
+	util.gh("iamkarasik/sonarqube.nvim"),
+})
 
 local ext = vim.fn.stdpath("data") .. "/mason/packages/sonarlint-language-server/extension"
 

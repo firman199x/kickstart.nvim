@@ -2,7 +2,11 @@
 -- Plugins
 -- ============================================================================
 
-require("kickstart.plugins").load("theme")
+local util = require("kickstart.util")
+
+util.add_plugins({
+	util.gh("sainnhe/gruvbox-material"),
+})
 
 -- ============================================================================
 -- Gruvbox Material

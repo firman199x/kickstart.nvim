@@ -26,9 +26,11 @@ init.lua                options, diagnostics, lazy mappings, module loading
 lua/kickstart/
   keymaps.lua           core keymaps, basic autocmds
   function.lua          delimiter selection helpers
+  colorscheme.lua       catppuccin setup
   search.lua            fff, mini.pick, LSP pickers
   lsp.lua               LSP setup, Mason, diagnostic keymaps
   completion.lua        blink.cmp, LuaSnip, scissors
+  git.lua               vim-fugitive
   cpp_lsp.lua           C/C++ helpers (lazy on c/cpp filetypes)
   markdown.lua          Obsidian, markview, markdown (lazy on markdown)
   file-tree.lua         nvim-tree (lazy on <C-n>)
@@ -40,19 +42,18 @@ lua/kickstart/
   hop.lua               hop.nvim
   mini.lua              mini.indentscope, mini.surround, mini.move
   tabular.lua           tabular alignment
-  plugins.lua           vim.pack plugin loaders
-  util.lua              shared helpers
+  util.lua              shared helpers and vim.pack plugin declarations
   health.lua            :checkhealth kickstart
-  copilot.lua           optional (commented out in init.lua)
-  sonarqube.lua         optional (not loaded by default)
-  theme.lua             optional (commented out in init.lua)
+  copilot.lua           optional (toggle in init.lua)
+  sonarqube.lua         optional (disabled by default in init.lua)
+  theme.lua             optional gruvbox-material theme (disabled by default)
 scripts/
   smoke.sh              headless startup smoke test
   benchmark.sh          headless startup time profile
   check-deps.sh         dependency check
 ```
 
-Each module is independent and can be disabled by removing its `require(...)` line from `init.lua`. Plugin declarations live in `lua/kickstart/plugins.lua`.
+Each feature module declares its own plugins with `util.add_plugins(...)` and owns its setup/mappings. Enable or disable a feature from the `enabled` table in `init.lua`. Adding a plugin means adding its declaration and configuration in the relevant module, or creating a new module and listing it in `init.lua`.
 
 ## Useful commands
 

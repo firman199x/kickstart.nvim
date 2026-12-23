@@ -1,4 +1,5 @@
 -- godlygeek/tabular: alignment helpers, loaded on first buffer read/new file.
+local util = require("kickstart.util")
 local loaded = false
 
 local function load()
@@ -7,7 +8,9 @@ local function load()
 	end
 	loaded = true
 
-	require("kickstart.plugins").load("tabular")
+	util.add_plugins({
+		util.gh("godlygeek/tabular"),
+	})
 
 	vim.keymap.set("n", "<space><space>=", ":Tabularize /=<CR>", { silent = true, noremap = true })
 	vim.keymap.set("n", "<space><space>,", ":Tabularize /,<CR>", { silent = true, noremap = true })

@@ -1,4 +1,9 @@
-require("kickstart.plugins").load("outline")
+local util = require("kickstart.util")
+
+util.add_plugins({
+	util.gh("hedyhli/outline.nvim"),
+})
+
 require("outline").setup({
 	show_cursorline = true,
 	outline_items = {

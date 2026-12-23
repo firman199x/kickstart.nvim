@@ -1,4 +1,8 @@
-require("kickstart.plugins").load("terminal")
+local util = require("kickstart.util")
+
+util.add_plugins({
+	util.gh("akinsho/toggleterm.nvim"),
+})
 
 require("toggleterm").setup({
 	hide_numbers = false,

@@ -1,37 +1,72 @@
 local util = require("kickstart.util")
 
 util.add_plugins({
-	{ src = util.gh("L3MON4D3/LuaSnip"), version = vim.version.range("2.*") },
-	util.gh("rafamadriz/friendly-snippets"),
-	util.gh("chrisgrieser/nvim-scissors"),
 	{ src = util.gh("saghen/blink.cmp"), version = vim.version.range("1.*") },
 })
 
-local ls = require("luasnip")
-ls.setup({})
+-- Defer snippet plugin setup until first insert/use so startup stays fast.
+local deferred_plugins_added = false
+local function add_deferred_plugins()
+	if deferred_plugins_added then
+		return
+	end
+	deferred_plugins_added = true
+	util.add_plugins({
+		{ src = util.gh("L3MON4D3/LuaSnip"), version = vim.version.range("2.*") },
+		util.gh("rafamadriz/friendly-snippets"),
+		util.gh("chrisgrieser/nvim-scissors"),
+	})
+end
 
-require("luasnip.loaders.from_vscode").lazy_load({ exclude = { "cpp", "vue" } })
-require("luasnip.loaders.from_vscode").lazy_load({ paths = vim.fn.stdpath("config") .. "/.lua_snippet" })
+local snippets_ready = false
+local function ensure_snippets()
+	if not snippets_ready then
+		add_deferred_plugins()
+		local ls = require("luasnip")
+		ls.setup({})
+		local vscode = require("luasnip.loaders.from_vscode")
+		vscode.lazy_load({ exclude = { "cpp", "vue" } })
+		vscode.lazy_load({ paths = vim.fn.stdpath("config") .. "/.lua_snippet" })
+		snippets_ready = true
+	end
+	return require("luasnip")
+end
+
+vim.api.nvim_create_autocmd("InsertEnter", {
+	once = true,
+	callback = ensure_snippets,
+})
 
 vim.keymap.set({ "i", "s" }, "<C-l>", function()
+	local ls = ensure_snippets()
 	if ls.expand_or_locally_jumpable() then
 		ls.expand_or_jump()
 	end
 end, { desc = "Snippet: jump forward" })
 vim.keymap.set({ "i", "s" }, "<C-h>", function()
+	local ls = ensure_snippets()
 	if ls.locally_jumpable(-1) then
 		ls.jump(-1)
 	end
 end, { desc = "Snippet: jump backward" })
 
-require("scissors").setup({
-	snippetDir = vim.fn.stdpath("config") .. "/.lua_snippet",
-})
+local scissors_ready = false
+local function ensure_scissors()
+	if not scissors_ready then
+		add_deferred_plugins()
+		require("scissors").setup({
+			snippetDir = vim.fn.stdpath("config") .. "/.lua_snippet",
+		})
+		scissors_ready = true
+	end
+	return require("scissors")
+end
+
 vim.keymap.set("n", "<leader>se", function()
-	require("scissors").editSnippet()
+	ensure_scissors().editSnippet()
 end, { desc = "Snippet: [E]dit" })
 vim.keymap.set({ "n", "x" }, "<leader>sa", function()
-	require("scissors").addNewSnippet()
+	ensure_scissors().addNewSnippet()
 end, { desc = "Snippet: [A]dd" })
 
 require("blink.cmp").setup({

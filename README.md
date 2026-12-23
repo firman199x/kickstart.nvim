@@ -77,7 +77,8 @@ Each feature module declares its own plugins with `util.add_plugins(...)` and ow
 
 - `gd` jumps directly to a definition; `gr` opens a reference picker.
 - Snippets are loaded from `stdpath("config")/.lua_snippet`.
-- Outline, NvimTree, terminal, C/C++, and Markdown modules load lazily on first use.
+- Outline, NvimTree, terminal, C/C++, Markdown, hop, and calltree modules load lazily on first use.
+- Snippet plugins (LuaSnip, friendly-snippets, scissors) load on first insert or use; blink.cmp stays eager so LSP capabilities are present at startup.
 - See `KEYMAPS.md` for the curated keymap reference.
 
 ## Troubleshooting

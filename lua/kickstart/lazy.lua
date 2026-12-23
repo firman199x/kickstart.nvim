@@ -52,6 +52,26 @@ function M.setup(load)
 			vim.cmd("ToggleTerm direction=horizontal size=80")
 		end, {})
 	end
+
+	local hop = load("hop")
+	if type(hop) == "function" then
+		vim.keymap.set("n", "f", function()
+			hop()
+			vim.cmd("HopWord")
+		end, { desc = "f" })
+	end
+
+	local calltree = load("calltree")
+	if type(calltree) == "function" then
+		vim.keymap.set("n", "<leader>cI", function()
+			calltree()
+			vim.lsp.buf.incoming_calls()
+		end, { desc = "Incoming calls (litee tree)" })
+		vim.keymap.set("n", "<leader>cO", function()
+			calltree()
+			vim.lsp.buf.outgoing_calls()
+		end, { desc = "Outgoing calls (litee tree)" })
+	end
 end
 
 return M

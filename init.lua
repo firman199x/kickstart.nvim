@@ -158,5 +158,6 @@ vim.api.nvim_create_user_command("HTerm", function()
 end, {})
 
 require("kickstart.bookmarks")
+require("kickstart.calltree")
 vim.cmd.colorscheme("catppuccin")
 -- require("kickstart.theme")

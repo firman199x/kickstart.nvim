@@ -247,6 +247,8 @@ calltree_handlers.calltree_switch_handler = with_std_filter(calltree_handlers.ca
 require("litee.calltree").setup({
 	icon_set = "nerd",
 	icon_set_custom = calltree_icons,
+	-- litee maps arrow keys to resizing the panel by default; keep normal movement instead.
+	map_resize_keys = false,
 	keymaps = {
 		expand = "l",
 		collapse = "h",

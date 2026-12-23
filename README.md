@@ -55,7 +55,7 @@ scripts/
   check-deps.sh         dependency check
 ```
 
-Each feature module declares its own plugins with `util.add_plugins(...)` and owns its setup/mappings. Enable or disable a feature from the `enabled` table in `init.lua`. Adding a plugin means adding its declaration and configuration in the relevant module, or creating a new module and listing it in `init.lua`.
+Each feature module declares its own plugins with `util.add_plugins(...)` and owns its setup/mappings. Control each feature from the `enabled` table in `init.lua`: `true` loads it at startup, `"lazy"` defers loading until first use, and `false` disables it. Adding a plugin means adding its declaration and configuration in the relevant module, or creating a new module and listing it in `enabled`.
 
 ## Useful commands
 

@@ -2,7 +2,7 @@ local M = {}
 
 function M.setup(load)
 	-- Load filetype-specific modules lazily to keep startup lean.
-	local cpp_lsp = load("cpp_lsp", true)
+	local cpp_lsp = load("cpp_lsp")
 	if cpp_lsp then
 		vim.api.nvim_create_autocmd("FileType", {
 			pattern = { "c", "cpp", "objc", "objcpp", "cuda" },
@@ -11,7 +11,7 @@ function M.setup(load)
 		})
 	end
 
-	local markdown = load("markdown", true)
+	local markdown = load("markdown")
 	if markdown then
 		vim.api.nvim_create_autocmd("FileType", {
 			pattern = "markdown",
@@ -21,7 +21,7 @@ function M.setup(load)
 	end
 
 	-- Lazy-load heavier UI modules on first use.
-	local outline = load("outline", true)
+	local outline = load("outline")
 	if outline then
 		vim.keymap.set("n", "<F3>", function()
 			outline()
@@ -29,7 +29,7 @@ function M.setup(load)
 		end, { desc = "Toggle Outline" })
 	end
 
-	local file_tree = load("file-tree", true)
+	local file_tree = load("file-tree")
 	if file_tree then
 		vim.keymap.set("n", "<C-n>", function()
 			file_tree()
@@ -37,7 +37,7 @@ function M.setup(load)
 		end, { desc = "Toggle NvimTree" })
 	end
 
-	local terminal = load("terminal", true)
+	local terminal = load("terminal")
 	if terminal then
 		vim.keymap.set("n", "<F12>", function()
 			terminal()

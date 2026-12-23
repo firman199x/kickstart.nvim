@@ -2,7 +2,8 @@
 
 require("kickstart.options")
 
--- Feature toggles. Each module declares its own plugins with util.add_plugins().
+-- Feature toggles: true = load now, "lazy" = load on first use, false = disabled.
+-- Each module declares its own plugins with util.add_plugins().
 local enabled = {
 	keymaps = true,
 	["function"] = true,
@@ -17,22 +18,23 @@ local enabled = {
 	tabular = true,
 	bookmarks = true,
 	calltree = true,
-	cpp_lsp = true,
-	markdown = true,
-	outline = true,
-	["file-tree"] = true,
-	terminal = true,
+	cpp_lsp = "lazy",
+	markdown = "lazy",
+	outline = "lazy",
+	["file-tree"] = "lazy",
+	terminal = "lazy",
 	copilot = true,
 	sonarqube = false,
 	theme = false,
 }
 
--- Load a module now, or return a deferred loader when `lazy` is true.
-local function load(name, lazy)
-	if not enabled[name] then
+-- Load an enabled module now, or return a deferred loader for "lazy" modules.
+local function load(name)
+	local mode = enabled[name]
+	if not mode then
 		return nil
 	end
-	if lazy then
+	if mode == "lazy" then
 		return function()
 			require("kickstart." .. name)
 		end
@@ -40,21 +42,10 @@ local function load(name, lazy)
 	return require("kickstart." .. name)
 end
 
-load("keymaps")
-load("function")
-load("search")
-load("lsp")
-load("completion")
-load("git")
-load("colorscheme")
-load("hop")
-load("statusline")
-load("mini")
-load("tabular")
-load("bookmarks")
-load("calltree")
-load("copilot")
-load("sonarqube")
-load("theme")
+for name, mode in pairs(enabled) do
+	if mode == true then
+		load(name)
+	end
+end
 
 require("kickstart.lazy").setup(load)

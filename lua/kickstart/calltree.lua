@@ -181,7 +181,54 @@ local function uri_to_fname(uri)
 	return vim.fn.substitute(uri, "file://", "", "")
 end
 
--- Drop std:: (and libstdc++ internal) symbols from call hierarchy results.
+-- C standard library headers (C17 + C23). Calls into these are libc
+-- implementation details, not part of the project's call graph.
+local c_std_headers = {
+	assert = true,
+	complex = true,
+	ctype = true,
+	errno = true,
+	fenv = true,
+	float = true,
+	inttypes = true,
+	iso646 = true,
+	limits = true,
+	locale = true,
+	math = true,
+	setjmp = true,
+	signal = true,
+	stdalign = true,
+	stdarg = true,
+	stdatomic = true,
+	stdbit = true,
+	stdbool = true,
+	stdckdint = true,
+	stddef = true,
+	stdint = true,
+	stdio = true,
+	stdlib = true,
+	stdnoreturn = true,
+	string = true,
+	tgmath = true,
+	threads = true,
+	time = true,
+	uchar = true,
+	wchar = true,
+	wctype = true,
+}
+
+local function is_system_c_header(path)
+	local filename = path:match("([^/\\]+)$")
+	local header = filename and filename:match("^([^%.]+)%.h$")
+	if not header or not c_std_headers[header] then
+		return false
+	end
+	return path:find("/usr/include/", 1, true) ~= nil
+		or path:find("/usr/local/include/", 1, true) ~= nil
+		or path:find("/opt/homebrew/include/", 1, true) ~= nil
+end
+
+-- Drop C/C++ standard library symbols from call hierarchy results.
 local function is_std_symbol(item)
 	if item == nil then
 		return false
@@ -210,6 +257,8 @@ local function is_std_symbol(item)
 			or path:find("/include/c%2B%2B/", 1, true)
 			or path:find("/include/c%2b%2b/", 1, true)
 			or path:match("/lib/clang/.*/include/") ~= nil
+			or path:match("/lib/gcc/.*/include/") ~= nil
+			or is_system_c_header(path)
 		then
 			return true
 		end

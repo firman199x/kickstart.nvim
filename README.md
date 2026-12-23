@@ -79,6 +79,7 @@ Each feature module declares its own plugins with `util.add_plugins(...)` and ow
 - Snippets are loaded from `stdpath("config")/.lua_snippet`.
 - Outline, NvimTree, terminal, C/C++, Markdown, hop, and calltree modules load lazily on first use.
 - Snippet plugins (LuaSnip, friendly-snippets, scissors) load on first insert or use; blink.cmp stays eager so LSP capabilities are present at startup.
+- fff defers its first index scan until first use. Searches stay on one indexed root by scoping subdirectory queries with a glob constraint instead of re-indexing; `<leader>fr` falls back to the normal file picker while the first scan is running instead of blocking.
 - See `KEYMAPS.md` for the curated keymap reference.
 
 ## Troubleshooting

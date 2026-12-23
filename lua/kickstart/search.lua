@@ -23,10 +23,6 @@ do
 		end,
 	})
 
-	vim.g.fff = {
-		lazy_sync = true,
-	}
-
 	-- fff has no filename highlight, so the list window's Normal text (the filename) is remapped to its own group.
 	-- Path and match colors come from hl.directory_path and hl.matched.
 	local function set_fff_highlights()
@@ -41,7 +37,10 @@ do
 		callback = set_fff_highlights,
 	})
 
+	-- setup() replaces vim.g.fff, so lazy_sync must be set here to actually defer
+	-- the first index scan until fff is first used.
 	require("fff").setup({
+		lazy_sync = true,
 		layout = {
 			height = 0.9,
 			width = 0.9,
@@ -54,17 +53,102 @@ do
 				list = "Normal:FFFFileName,FloatBorder:FloatBorder,FloatTitle:Title",
 			},
 		},
-        debug = {
-          enabled = false,
-          show_scores = false,
-        },
+		debug = {
+			enabled = false,
+			show_scores = false,
+		},
 		grep = {
 			modes = { "plain", "regex", "fuzzy" },
+			-- fff runs grep synchronously on every keystroke (and once more for
+			-- suggestions when there are no matches), so keep each call short.
+			time_budget_ms = 50,
 		},
 	})
 
 	require("mini.pick").setup()
 	require("mini.extra").setup()
+
+	-- fff keeps one global indexed root. Passing `cwd` outside it swaps roots and
+	-- silently re-scans the new tree, which is slow on large repos. When the target
+	-- directory is already inside the indexed root, scope the query with a glob
+	-- constraint instead and keep the existing index.
+	local function canonical_dir(path)
+		if not path or path == "" then
+			return nil
+		end
+		local abs = vim.fn.fnamemodify(path, ":p"):gsub("/+$", "")
+		local ok, real = pcall(vim.uv.fs_realpath, abs)
+		if ok and real then
+			abs = real
+		end
+		return vim.fs.normalize(abs)
+	end
+
+	local function current_index_root()
+		local ok, conf = pcall(require, "fff.conf")
+		if not ok then
+			return nil
+		end
+		return canonical_dir(conf.get().base_path)
+	end
+
+	-- Returns "" for the indexed root itself, "rel/** " when `dir` is inside it,
+	-- or nil when `dir` is outside the indexed tree or cannot be used in a glob.
+	local function scope_prefix(dir, root)
+		local target = canonical_dir(dir)
+		if not target or not root then
+			return nil
+		end
+		local rel = vim.fs.relpath(root, target)
+		if not rel then
+			return nil
+		end
+		if rel == "." or rel == "" then
+			return ""
+		end
+		if rel:find("[%s{},*?%[%]!\\]") then
+			return nil
+		end
+		return rel .. "/** "
+	end
+
+	local function find_files_in(dir, opts)
+		opts = opts or {}
+		local root = current_index_root()
+		local prefix = dir and scope_prefix(dir, root)
+		if prefix ~= nil then
+			opts.cwd = root
+			if prefix ~= "" then
+				opts.query = prefix .. (opts.query or "")
+			end
+		elseif dir then
+			opts.cwd = dir
+		end
+		require("fff").find_files(opts)
+	end
+
+	local function live_grep_in(dir, opts)
+		opts = opts or {}
+		local root = current_index_root()
+		local prefix = dir and scope_prefix(dir, root)
+		if prefix ~= nil then
+			opts.cwd = root
+			if prefix ~= "" then
+				opts.query = prefix .. (opts.query or "")
+			end
+		elseif dir then
+			opts.cwd = dir
+		end
+		require("fff").live_grep(opts)
+	end
+
+	local function get_git_root()
+		local root = vim.fs.root(vim.uv.cwd(), ".git")
+		if not root then
+			vim.notify("Not in a git repository", vim.log.levels.WARN)
+		end
+		return root
+	end
 
 	-- LSP picker helper via mini.extra
 	local builtin_lsp = function(scope)
@@ -87,7 +171,7 @@ do
 		if not query or query == "" then
 			query = vim.fn.expand("<cword>")
 		end
-		require("fff").live_grep({ query = query })
+		live_grep_in(vim.uv.cwd(), { query = query })
 	end
 
 	vim.keymap.set(
@@ -97,21 +181,24 @@ do
 		{ desc = "Search current word / selection", silent = true }
 	)
 	vim.keymap.set("n", "<leader>ff", function()
-		require("fff").find_files({
-			preview = {
-				enabled = false,
-			},
-		})
-	end, { desc = "[F]ind [G]it Files" })
+		find_files_in(vim.uv.cwd(), { preview = { enabled = false } })
+	end, { desc = "[F]ind [F]iles" })
 	-- Empty-query fff results are ranked by frecency. The top 20 are fed back as a brace-glob constraint,
 	-- so the normal fff picker only searches those files.
 	vim.keymap.set("n", "<leader>fr", function()
-		-- file_search's index wait is a no-op until the file_picker module is marked initialized, which otherwise only happens when a picker UI opens
-		require("fff.file_picker").setup()
+		local root = current_index_root()
+		-- Requiring file_picker initializes the index on first use (lazy_sync).
+		local file_picker = require("fff.file_picker")
+		file_picker.setup()
+		if file_picker.get_scan_progress().is_scanning then
+			-- Never block the UI waiting for the first scan of a large repo.
+			find_files_in(root, { preview = { enabled = false } })
+			return
+		end
 		local res = require("fff").file_search("", {
 			max_results = 20,
 			current_file = vim.api.nvim_buf_get_name(0),
-			wait_for_index_ms = 10000, -- block until fff finishes its first scan
+			wait_for_index_ms = 0,
 		})
 		local paths = {}
 		for _, item in ipairs(res.items or {}) do
@@ -125,6 +212,7 @@ do
 			return
 		end
 		require("fff").find_files({
+			cwd = root,
 			query = "{" .. table.concat(paths, ",") .. "} ",
 			title = "Top 20 Frecent Files",
 			preview = { enabled = false },
@@ -132,55 +220,46 @@ do
 	end, { desc = "[F]ind top 20 f[R]ecent files" })
 
 	vim.keymap.set("n", "<leader>fg", function()
-		local git_root = vim.fn.system("git rev-parse --show-toplevel 2>/dev/null"):gsub("%s+$", "")
-		if git_root == "" then
-			vim.notify("Not in a git repository", vim.log.levels.WARN)
+		local git_root = get_git_root()
+		if not git_root then
 			return
 		end
-		require("fff").find_files({ cwd = git_root, title = "Grep (Git Root)" })
-	end, {})
+		find_files_in(git_root, { title = "Find Files (Git Root)" })
+	end, { desc = "[F]ind Files from [G]it Root" })
 	vim.keymap.set("n", "<leader>fd", function()
 		local buf_path = vim.api.nvim_buf_get_name(0)
 		if buf_path == "" then
 			-- Same as <leader>ff
-			require("fff").find_files({
-				preview = {
-					enabled = false,
-				},
-			})
+			find_files_in(vim.uv.cwd(), { preview = { enabled = false } })
 			return
 		end
 		local dir = vim.fn.fnamemodify(buf_path, ":p:h")
-		require("fff").find_files({
-			cwd = dir,
+		find_files_in(dir, {
 			title = "Find Files (Buffer Dir)",
-			preview = {
-				enabled = false,
-			},
+			preview = { enabled = false },
 		})
 	end, { desc = "[F]ind Files in Buffer [D]irectory" })
 
 	vim.keymap.set("n", "<leader>/", function()
 		local buf_path = vim.api.nvim_buf_get_name(0)
 		if buf_path == "" then
-			require("fff").live_grep()
+			live_grep_in(vim.uv.cwd())
 			return
 		end
 		local dir = vim.fn.fnamemodify(buf_path, ":p:h")
-		require("fff").live_grep({ cwd = dir, title = "Grep (Buffer Dir)" })
+		live_grep_in(dir, { title = "Grep (Buffer Dir)" })
 	end, { desc = "[G]rep in Buffer [D]irectory" })
 
 	vim.keymap.set("n", "<leader>//", function()
-		require("fff").live_grep()
+		live_grep_in(vim.uv.cwd())
 	end, { desc = "[S]earch by [G]rep" })
 
 	vim.keymap.set("n", "<leader>///", function()
-		local git_root = vim.fn.system("git rev-parse --show-toplevel 2>/dev/null"):gsub("%s+$", "")
-		if git_root == "" then
-			vim.notify("Not in a git repository", vim.log.levels.WARN)
+		local git_root = get_git_root()
+		if not git_root then
 			return
 		end
-		require("fff").live_grep({ cwd = git_root, title = "Grep (Git Root)" })
+		live_grep_in(git_root, { title = "Grep (Git Root)" })
 	end, { desc = "[G]rep from [G]it [R]oot" })
 
 	vim.api.nvim_create_autocmd("LspAttach", {

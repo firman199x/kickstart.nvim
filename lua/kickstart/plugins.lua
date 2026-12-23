@@ -122,6 +122,8 @@ M.loaders = {
             gh("nvim-lua/plenary.nvim"),
             gh("nvim-telescope/telescope.nvim"),
             gh("jmacadie/telescope-hierarchy.nvim"),
+            gh("ldelossa/litee.nvim"),
+            gh("ldelossa/litee-calltree.nvim"),
         })
     end,
 }

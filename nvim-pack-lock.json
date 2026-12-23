@@ -22,9 +22,18 @@
       "src": "https://github.com/saghen/blink.cmp",
       "version": "1.0.0 - 2.0.0"
     },
+    "bookmarks.nvim": {
+      "rev": "0a60d29fa16d911cb1cfa14ee5979ad13bf5a8f7",
+      "src": "https://github.com/LintaoAmons/bookmarks.nvim",
+      "version": "'3.2.0'"
+    },
     "copilot.lua": {
       "rev": "7eb62241188f9145a7e39fe8d1624c8c68c5bcda",
       "src": "https://github.com/zbirenbaum/copilot.lua"
+    },
+    "dressing.nvim": {
+      "rev": "2d7c2db2507fa3c4956142ee607431ddb2828639",
+      "src": "https://github.com/stevearc/dressing.nvim"
     },
     "fff": {
       "rev": "1bb76f6da6872c56ce34df8a2e33e977187be5f9",
@@ -41,6 +50,14 @@
     "hop.nvim": {
       "rev": "68e6e9bf896857ec66a775d430b949a53956b8e6",
       "src": "https://github.com/Borber/hop.nvim"
+    },
+    "litee-calltree.nvim": {
+      "rev": "b50c809d136ad479caf761a7f030da98c56c7976",
+      "src": "https://github.com/ldelossa/litee-calltree.nvim"
+    },
+    "litee.nvim": {
+      "rev": "4efaf373322d9e71eaff31164abb393417cc6f6a",
+      "src": "https://github.com/ldelossa/litee.nvim"
     },
     "lualine.nvim": {
       "rev": "221ce6b2d999187044529f49da6554a92f740a96",
@@ -70,6 +87,10 @@
       "rev": "ecb05c524a99490c95a8862eb5cb09b1e629ed42",
       "src": "https://github.com/echasnovski/mini.nvim"
     },
+    "nvim-aider": {
+      "rev": "484ddf526f7a523e688ca4e4a376590c3bb24dfb",
+      "src": "https://github.com/GeorgesAlkhouri/nvim-aider"
+    },
     "nvim-lspconfig": {
       "rev": "a683e0ddf0cf64c6cd689e18ffb480ade3c162b7",
       "src": "https://github.com/neovim/nvim-lspconfig"
@@ -98,6 +119,10 @@
       "rev": "a2fadbe7820826b6a5527e6b57f4c3eca15bb263",
       "src": "https://github.com/iamkarasik/sonarqube.nvim"
     },
+    "sqlite.lua": {
+      "rev": "50092d60feb242602d7578398c6eb53b4a8ffe7b",
+      "src": "https://github.com/kkharji/sqlite.lua"
+    },
     "tabular": {
       "rev": "12437cd1b53488e24936ec4b091c9324cafee311",
       "src": "https://github.com/godlygeek/tabular"
@@ -105,6 +130,10 @@
     "telescope-fzf-native.nvim": {
       "rev": "b25b749b9db64d375d782094e2b9dce53ad53a40",
       "src": "https://github.com/nvim-telescope/telescope-fzf-native.nvim"
+    },
+    "telescope-hierarchy.nvim": {
+      "rev": "2b3a50d923c877df59b07914d884cf35b2ac4df1",
+      "src": "https://github.com/jmacadie/telescope-hierarchy.nvim"
     },
     "telescope-ui-select.nvim": {
       "rev": "6e51d7da30bd139a6950adf2a47fda6df9fa06d2",

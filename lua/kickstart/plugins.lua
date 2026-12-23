@@ -6,6 +6,7 @@ M.loaders = {
 	init = function()
 		vim.pack.add({
 			gh("echasnovski/mini.nvim"),
+			{ src = gh("catppuccin/nvim"), name = "catppuccin" },
 		})
 	end,
 
@@ -51,13 +52,14 @@ M.loaders = {
 
 	hop = function()
 		vim.pack.add({
-			{ src = "https://github.com/Borber/hop.nvim", enabled = false },
+			gh("Borber/hop.nvim"),
 		})
 	end,
 
 	bookmarks = function()
 		vim.pack.add({
 			gh("kkharji/sqlite.lua"),
+			gh("nvim-lua/plenary.nvim"),
 			gh("nvim-telescope/telescope.nvim"),
 			gh("stevearc/dressing.nvim"),
 			gh("GeorgesAlkhouri/nvim-aider"),
@@ -95,6 +97,12 @@ M.loaders = {
 		})
 	end,
 
+	sonarqube = function()
+		vim.pack.add({
+			gh("iamkarasik/sonarqube.nvim"),
+		})
+	end,
+
 	copilot = function()
 		vim.pack.add({
 			gh("zbirenbaum/copilot.lua"),
@@ -117,14 +125,12 @@ M.loaders = {
 		})
 	end,
 
-    calltree = function()
-        vim.pack.add({
-            gh("nvim-lua/plenary.nvim"),
-            gh("nvim-telescope/telescope.nvim"),
-            gh("ldelossa/litee.nvim"),
-            gh("ldelossa/litee-calltree.nvim"),
-        })
-    end,
+	calltree = function()
+		vim.pack.add({
+			gh("ldelossa/litee.nvim"),
+			gh("ldelossa/litee-calltree.nvim"),
+		})
+	end,
 }
 
 function M.load(name)

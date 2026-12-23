@@ -3,7 +3,7 @@ require("kickstart.plugins").load("terminal")
 require("toggleterm").setup({
 	hide_numbers = false,
 	direction = "float",
-	open_mapping = [[<F12>]],
+	open_mapping = false,
 	float_opts = { title_pos = "center" },
 	winbar = { enabled = false },
 })
@@ -19,8 +19,6 @@ vim.api.nvim_create_autocmd("TermOpen", {
 })
 
 vim.cmd([[
-  command! VTerm :ToggleTerm direction=vertical size=80
-  command! HTerm :ToggleTerm direction=horizontal size=80
   command! Term :require('toggleterm.terminal').Terminal:new({})
 ]])
 

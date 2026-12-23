@@ -42,4 +42,3 @@ require("outline").setup({
 		up_and_jump = "<C-k>",
 	},
 })
-vim.keymap.set("n", "<F3>", "<cmd>Outline<CR>", { desc = "Toggle Outline" })

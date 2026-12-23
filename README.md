@@ -4,11 +4,11 @@ A modular Neovim configuration built on `vim.pack`, LSP, blink.cmp, mini.nvim, a
 
 ## Requirements
 
-- Neovim 0.12+ (this config uses `vim.pack` and `vim.lsp.config`)
+- Neovim 0.13+ (tested with 0.13; uses `vim.pack` and `vim.lsp.config`)
 - Git
 - A Nerd Font (optional, but recommended)
 - `ripgrep` and `fd` for fast search
-- Language servers via Mason (`clangd`, `lua_ls`, `stylua`, ...)
+- Language servers via Mason (`clangd`, `lua-language-server`, `stylua`, ...)
 
 ## Install
 
@@ -22,16 +22,37 @@ On first launch, `vim.pack` installs plugins and Mason installs servers.
 ## Structure
 
 ```
-init.lua
+init.lua                options, diagnostics, lazy mappings, module loading
 lua/kickstart/
-  keymaps.lua
-  search.lua
-  lsp.lua
-  completion.lua
-  ...
+  keymaps.lua           core keymaps, basic autocmds
+  function.lua          delimiter selection helpers
+  search.lua            fff, mini.pick, LSP pickers
+  lsp.lua               LSP setup, Mason, diagnostic keymaps
+  completion.lua        blink.cmp, LuaSnip, scissors
+  cpp_lsp.lua           C/C++ helpers (lazy on c/cpp filetypes)
+  markdown.lua          Obsidian, markview, markdown (lazy on markdown)
+  file-tree.lua         nvim-tree (lazy on <C-n>)
+  outline.lua           outline.nvim (lazy on <F3>)
+  terminal.lua          toggleterm (lazy on <F12>, :VTerm, :HTerm)
+  statusline.lua        lualine, barbar, buffer keymaps
+  calltree.lua          litee call hierarchy integration
+  bookmarks.lua         bookmarks.nvim
+  hop.lua               hop.nvim
+  mini.lua              mini.indentscope, mini.surround, mini.move
+  tabular.lua           tabular alignment
+  plugins.lua           vim.pack plugin loaders
+  util.lua              shared helpers
+  health.lua            :checkhealth kickstart
+  copilot.lua           optional (commented out in init.lua)
+  sonarqube.lua         optional (not loaded by default)
+  theme.lua             optional (commented out in init.lua)
+scripts/
+  smoke.sh              headless startup smoke test
+  benchmark.sh          headless startup time profile
+  check-deps.sh         dependency check
 ```
 
-Each module is independent and can be disabled by removing its `require(...)` line from `init.lua`.
+Each module is independent and can be disabled by removing its `require(...)` line from `init.lua`. Plugin declarations live in `lua/kickstart/plugins.lua`.
 
 ## Useful commands
 
@@ -39,26 +60,28 @@ Each module is independent and can be disabled by removing its `require(...)` li
 - `:checkhealth kickstart` - verify this configuration's dependencies
 - `:Mason` - manage language servers/formatters
 - `:LspInfo` - inspect attached LSP clients
+- `:VTerm` / `:HTerm` - toggle vertical/horizontal terminals
 
 ## Reproducibility
 
-- This config targets Neovim 0.12+.
+- This config targets Neovim 0.13+.
 - Plugin versions are managed by `vim.pack`.
 - For reproducible installs, track `nvim-pack-lock.json` in version control.
 - Run `scripts/check-deps.sh` before first launch.
-- Run `scripts/benchmark.sh` to measure startup time.
+- Run `scripts/smoke.sh` for a headless startup check and `scripts/benchmark.sh` to measure startup time.
 
 ## Notes
 
-- `gd` jumps directly to a definition.
-- `gr` opens a picker because references are usually multiple.
+- `gd` jumps directly to a definition; `gr` opens a reference picker.
 - Snippets are loaded from `stdpath("config")/.lua_snippet`.
+- Outline, NvimTree, terminal, C/C++, and Markdown modules load lazily on first use.
+- See `KEYMAPS.md` for the curated keymap reference.
 
 ## Troubleshooting
 
 - If search does not work, run `:lua require("fff.download").download_or_build_binary()`.
 - If a plugin fails to load, check `:messages` and `:checkhealth`.
-- Startup time can be checked with `nvim --startuptime /tmp/startup.log`.
+- Startup time can be checked with `scripts/benchmark.sh`.
 
 ## For my personal usage
     - MasonInstall jedi==0.19.2

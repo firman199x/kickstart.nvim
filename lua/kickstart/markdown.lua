@@ -11,6 +11,17 @@ vim.api.nvim_create_autocmd("FileType", {
 				highlight = { enable = true },
 			})
 		end
+		local presets = require("markview.presets")
+		---@diagnostic disable: missing-fields
+		require("markview").setup({
+			markdown = {
+				headings = presets.headings.glow,
+				horizontal_rules = presets.horizontal_rules.dotted,
+				tables = presets.tables.rounded,
+			},
+		})
+		---@diagnostic enable: missing-fields
+		require("markdown").setup()
 	end,
 })
 
@@ -27,20 +38,3 @@ vim.keymap.set("n", "<leader>od", "<cmd>ObsidianDailies<cr>", { silent = true, n
 vim.keymap.set("n", "<BS>", "<cmd>ObsidianBacklinks<cr>", { silent = true, noremap = true, desc = "<BS>" })
 vim.keymap.set("n", "gd", "<cmd>ObsidianFollowLink<cr>", { silent = true, noremap = true, desc = "gd" })
 vim.keymap.set("n", "gt", "<cmd>ObsidianTags<cr>", { silent = true, noremap = true, desc = "gt" })
-
-vim.api.nvim_create_autocmd("FileType", {
-	pattern = "markdown",
-	callback = function()
-		local presets = require("markview.presets")
-		---@diagnostic disable: missing-fields
-		require("markview").setup({
-			markdown = {
-				headings = presets.headings.glow,
-				horizontal_rules = presets.horizontal_rules.dotted,
-				tables = presets.tables.rounded,
-			},
-		})
-		---@diagnostic enable: missing-fields
-		require("markdown").setup()
-	end,
-})

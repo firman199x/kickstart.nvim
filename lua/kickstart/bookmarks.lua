@@ -1,4 +1,3 @@
--- Disabled (was `enabled = false`). Enable with: require("kickstart.bookmarks") in init.lua
 require("kickstart.plugins").load("bookmarks")
 
 -- plugin/bookmarks.lua resets vim.g.bookmarks_config after init.lua, so setup must run after startup

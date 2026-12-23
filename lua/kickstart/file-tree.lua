@@ -1,6 +1,3 @@
-vim.g.loaded_netrw = 1
-vim.g.loaded_netrwPlugin = 1
-
 require("kickstart.plugins").load("file-tree")
 require("mini.icons").setup()
 require("mini.icons").mock_nvim_web_devicons()
@@ -129,5 +126,3 @@ require("nvim-tree").setup({
 		show_on_open_dirs = true,
 	},
 })
-
-vim.keymap.set("n", "<C-n>", "<cmd>NvimTreeToggle<CR>", { desc = "Toggle [N]vimTree" })

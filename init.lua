@@ -54,14 +54,24 @@ do
     vim.opt.swapfile = false
 end
 
--- Consistent diagnostics presentation.
+-- Consistent diagnostics presentation and navigation.
 vim.diagnostic.config({
-	virtual_text = { spacing = 2, prefix = "●" },
+	virtual_text = { current_line = true },
 	signs = true,
-	underline = true,
+	underline = { severity = { min = vim.diagnostic.severity.WARN } },
 	update_in_insert = false,
 	severity_sort = true,
-	float = { border = "rounded", source = true },
+	float = { border = "rounded", source = "if_many" },
+	virtual_lines = false,
+	jump = {
+		on_jump = function(_, bufnr)
+			vim.diagnostic.open_float({
+				bufnr = bufnr,
+				scope = "cursor",
+				focus = false,
+			})
+		end,
+	},
 })
 
 require("kickstart.keymaps")
@@ -131,10 +141,6 @@ vim.keymap.set("n", "<F3>", function()
 	require("kickstart.outline")
 	vim.cmd("Outline")
 end, { desc = "Toggle Outline" })
-vim.keymap.set("n", "<F4>", function()
-	require("kickstart.outline")
-	vim.cmd("Outline")
-end, { desc = "Toggle Outline" })
 
 vim.keymap.set("n", "<C-n>", function()
 	require("kickstart.file-tree")
@@ -147,7 +153,7 @@ end
 vim.keymap.set("n", "<F12>", function()
 	load_terminal()
 	vim.cmd("ToggleTerm direction=float")
-end, { desc = "Horizontal terminal" })
+end, { desc = "Toggle floating terminal" })
 vim.api.nvim_create_user_command("VTerm", function()
 	load_terminal()
 	vim.cmd("ToggleTerm direction=vertical size=80")

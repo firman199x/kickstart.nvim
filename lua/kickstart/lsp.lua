@@ -127,7 +127,6 @@ do
 	-- Enable the following language servers
 	--  Feel free to add/remove any LSPs that you want here. They will automatically be installed.
 	--  See `:help lsp-config` for information about keys and how to configure
-	vim.diagnostic.config({ virtual_text = { current_line = true } })
 
 	-- Drop stale diagnostics for the buffer and ask the server to re-publish by re-sending the full text
 	vim.keymap.set("n", "<space>rd", function()

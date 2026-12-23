@@ -22,10 +22,12 @@ On first launch, `vim.pack` installs plugins and Mason installs servers.
 ## Structure
 
 ```
-init.lua                options, diagnostics, lazy mappings, module loading
+init.lua                feature toggles and module loading
 lua/kickstart/
+  options.lua           built-in plugin disables, editor options, diagnostics
   keymaps.lua           core keymaps, basic autocmds
   function.lua          delimiter selection helpers
+  lazy.lua              lazy-load triggers for filetype and UI modules
   colorscheme.lua       catppuccin setup
   search.lua            fff, mini.pick, LSP pickers
   lsp.lua               LSP setup, Mason, diagnostic keymaps

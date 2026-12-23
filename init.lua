@@ -27,10 +27,17 @@ local enabled = {
 	theme = false,
 }
 
-local function load(name)
-	if enabled[name] then
-		require("kickstart." .. name)
+-- Load a module now, or return a deferred loader when `lazy` is true.
+local function load(name, lazy)
+	if not enabled[name] then
+		return nil
 	end
+	if lazy then
+		return function()
+			require("kickstart." .. name)
+		end
+	end
+	return require("kickstart." .. name)
 end
 
 load("keymaps")
@@ -50,4 +57,4 @@ load("copilot")
 load("sonarqube")
 load("theme")
 
-require("kickstart.lazy").setup(enabled)
+require("kickstart.lazy").setup(load)

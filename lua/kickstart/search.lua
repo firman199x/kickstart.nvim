@@ -185,7 +185,41 @@ do
 		callback = function(event)
 			local buf = event.buf
 			vim.keymap.set("n", "gr", builtin_lsp("references"), { buffer = buf, desc = "[G]oto [R]eferences" })
-			vim.keymap.set("n", "gd", vim.lsp.buf.definition, { buffer = buf, desc = "[G]oto [D]efinition" })
+			local client = vim.lsp.get_client_by_id(event.data.client_id)
+			if client and client.name == "clangd" then
+				-- clangd lands on the header declaration first; follow once more to reach the implementation
+				local function goto_definition(bufnr, follow)
+					local params = vim.lsp.util.make_position_params(0, client.offset_encoding)
+					client:request("textDocument/definition", params, function(err, result)
+						if err or not result or vim.tbl_isempty(result) then
+							return
+						end
+						local loc = vim.islist(result) and result[1] or result
+						if #result > 1 and vim.islist(result) then
+							return vim.lsp.buf.definition()
+						end
+						local uri = loc.uri or loc.targetUri
+						local range = loc.range or loc.targetSelectionRange
+						local cur = vim.uri_from_bufnr(bufnr)
+						local pos = vim.api.nvim_win_get_cursor(0)
+						local same = uri == cur and range.start.line == pos[1] - 1
+						if same then
+							return
+						end
+						vim.lsp.util.show_document(loc, client.offset_encoding, { focus = true })
+						if follow then
+							vim.schedule(function()
+								goto_definition(vim.api.nvim_get_current_buf(), false)
+							end)
+						end
+					end, bufnr)
+				end
+				vim.keymap.set("n", "gd", function()
+					goto_definition(buf, true)
+				end, { buffer = buf, desc = "[G]oto [D]efinition" })
+			else
+				vim.keymap.set("n", "gd", vim.lsp.buf.definition, { buffer = buf, desc = "[G]oto [D]efinition" })
+			end
 		end,
 	})
 

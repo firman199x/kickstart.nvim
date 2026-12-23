@@ -37,8 +37,144 @@ require("litee.lib.lsp").multi_client_request = function(clients, method, params
 	end
 end
 
-require("litee.lib").setup({})
+local calltree_icons = {
+	Expanded = "",
+	Collapsed = "",
+	IndentGuide = " ",
+}
+
+require("litee.lib").setup({
+	panel = {
+		orientation = "left",
+		panel_size = 42,
+	},
+	tree = {
+		icon_set = "nerd",
+		indent_guides = false,
+	},
+})
+
+-- Friendlier node rows: `path:line  ·  N calls` instead of raw path + count.
+local calltree_marshal = require("litee.calltree.marshal")
+local lib_util = require("litee.lib.util")
+calltree_marshal.marshal_func = function(node)
+	local icon_set = require("litee.calltree").icon_set
+	local name, detail, icon = "", "", ""
+	local kind_name, fallback_detail = nil, nil
+	local ref_count = node.references and #node.references or 0
+	if node.symbol ~= nil then
+		name = node.symbol.name
+		kind_name = vim.lsp.protocol.SymbolKind[node.symbol.kind]
+		fallback_detail = node.symbol.detail
+	elseif node.call_hierarchy_item ~= nil then
+		name = node.name
+		kind_name = vim.lsp.protocol.SymbolKind[node.call_hierarchy_item.kind]
+		fallback_detail = node.call_hierarchy_item.detail
+	else
+		name = node.name or ""
+	end
+	if kind_name ~= nil and kind_name ~= "" then
+		icon = icon_set and (icon_set[kind_name] or ("[" .. kind_name .. "]")) or ""
+	end
+	local parts = {}
+	local location = node.location
+	if location ~= nil and location.uri ~= nil then
+		local file, relative = lib_util.relative_path_from_uri(location.uri)
+		local path = relative and file or (fallback_detail or file)
+		if path and path ~= "" then
+			table.insert(parts, path)
+		end
+		if location.range and location.range.start then
+			local line = (location.range.start.line or 0) + 1
+			if #parts > 0 then
+				parts[#parts] = parts[#parts] .. ":" .. line
+			else
+				table.insert(parts, ":" .. line)
+			end
+		end
+	elseif fallback_detail and fallback_detail ~= "" then
+		table.insert(parts, fallback_detail)
+	end
+	if ref_count > 0 then
+		table.insert(parts, ref_count == 1 and "1 call" or (ref_count .. " calls"))
+	end
+	detail = table.concat(parts, "  ·  ")
+	return name, detail, icon
+end
+
+local function uri_to_fname(uri)
+	if vim.uri_to_fname then
+		return vim.uri_to_fname(uri)
+	end
+	return vim.fn.substitute(uri, "file://", "", "")
+end
+
+-- Drop std:: (and libstdc++ internal) symbols from call hierarchy results.
+local function is_std_symbol(item)
+	if item == nil then
+		return false
+	end
+	local name = item.name or ""
+	local detail = item.detail or ""
+	local function is_std_scope(text)
+		return text == "std"
+			or text:match("^std::") ~= nil
+			or text:match("^std<") ~= nil
+			or text:match("^__gnu_cxx::") ~= nil
+	end
+	if
+		is_std_scope(name)
+		or is_std_scope(detail)
+		or name:find("std::", 1, true) ~= nil
+		or detail:find("std::", 1, true) ~= nil
+	then
+		return true
+	end
+	local uri = item.uri
+	if uri ~= nil and uri ~= "" then
+		local path = uri_to_fname(uri)
+		if
+			path:find("/include/c++/", 1, true)
+			or path:find("/include/c%2B%2B/", 1, true)
+			or path:find("/include/c%2b%2b/", 1, true)
+			or path:match("/lib/clang/.*/include/") ~= nil
+		then
+			return true
+		end
+	end
+	return false
+end
+
+local function filter_call_hierarchy_result(result)
+	if type(result) ~= "table" then
+		return result
+	end
+	local filtered = {}
+	for _, call in ipairs(result) do
+		if not is_std_symbol(call.from or call.to) then
+			table.insert(filtered, call)
+		end
+	end
+	return filtered
+end
+
+local function with_std_filter(factory)
+	return function(...)
+		local handler = factory(...)
+		return function(err, result, ctx, config)
+			return handler(err, filter_call_hierarchy_result(result), ctx, config)
+		end
+	end
+end
+
+local calltree_handlers = require("litee.calltree.handlers")
+calltree_handlers.ch_lsp_handler = with_std_filter(calltree_handlers.ch_lsp_handler)
+calltree_handlers.calltree_expand_handler = with_std_filter(calltree_handlers.calltree_expand_handler)
+calltree_handlers.calltree_switch_handler = with_std_filter(calltree_handlers.calltree_switch_handler)
+
 require("litee.calltree").setup({
+	icon_set = "nerd",
+	icon_set_custom = calltree_icons,
 	keymaps = {
 		expand = "l",
 		collapse = "h",
@@ -55,13 +191,6 @@ local calltree_autocmds = require("litee.calltree.autocmds")
 local lib_state = require("litee.lib.state")
 local lib_tree = require("litee.lib.tree")
 local lib_hi = require("litee.lib.highlights")
-
-local function uri_to_fname(uri)
-	if vim.uri_to_fname then
-		return vim.uri_to_fname(uri)
-	end
-	return vim.fn.substitute(uri, "file://", "", "")
-end
 
 local function buffer_for_uri(uri)
 	local target = vim.fn.fnamemodify(uri_to_fname(uri), ":p")
@@ -395,6 +524,133 @@ calltree_handlers.update_calltree_extmarks = function()
 		end
 	end
 end
+
+-- Re-apply calltree highlights after each colorscheme change; otherwise
+-- colorschemes wipe the LT* groups that litee sets up during startup.
+local function apply_calltree_theme()
+	local ok, palette = pcall(function()
+		return require("catppuccin.palettes").get_palette()
+	end)
+	local p = ok and palette or {
+		base = "#1e1e2e",
+		mantle = "#181825",
+		surface0 = "#313244",
+		surface1 = "#45475a",
+		surface2 = "#585b70",
+		overlay2 = "#9399b2",
+		text = "#cdd6f4",
+		lavender = "#b4befe",
+		blue = "#89b4fa",
+		sky = "#89dceb",
+		teal = "#94e2d5",
+		green = "#a6e3a1",
+		yellow = "#f9e2af",
+		peach = "#fab387",
+		mauve = "#cba6f7",
+		pink = "#f5c2e7",
+	}
+	local function hl(name, opts)
+		vim.api.nvim_set_hl(0, name, opts)
+	end
+	hl("NormalSB", { fg = p.text, bg = p.mantle })
+	hl("LTNormalSB", { fg = p.text, bg = p.mantle })
+	hl("CalltreeCursorLine", { bg = p.surface0 })
+	hl("CalltreeEndOfBuffer", { fg = p.mantle, bg = p.mantle })
+	hl("CalltreeBorder", { fg = p.surface1, bg = p.mantle })
+	hl("CalltreeBar", { fg = p.lavender, bg = p.mantle, bold = true })
+	hl("LTSymbol", { fg = p.text })
+	hl("LTSymbolDetail", { fg = p.overlay2, italic = true })
+	hl("LTSymbolJump", { fg = p.base, bg = p.blue, bold = true })
+	hl("LTSymbolJumpRefs", { fg = p.base, bg = p.peach, bold = true })
+	hl("LTIndentGuide", { fg = p.surface2 })
+	hl("LTExpandedGuide", { fg = p.mauve })
+	hl("LTCollapsedGuide", { fg = p.blue })
+	hl("LTFunction", { fg = p.mauve })
+	hl("LTMethod", { fg = p.mauve })
+	hl("LTConstructor", { fg = p.mauve })
+	hl("LTField", { fg = p.blue })
+	hl("LTProperty", { fg = p.blue })
+	hl("LTConstant", { fg = p.peach })
+	hl("LTBoolean", { fg = p.peach })
+	hl("LTNumber", { fg = p.peach })
+	hl("LTString", { fg = p.green })
+	hl("LTType", { fg = p.yellow })
+	hl("LTClass", { fg = p.yellow })
+	hl("LTStruct", { fg = p.yellow })
+	hl("LTInterface", { fg = p.yellow })
+	hl("LTEnum", { fg = p.yellow })
+	hl("LTEnumMember", { fg = p.peach })
+	hl("LTNamespace", { fg = p.teal })
+	hl("LTModule", { fg = p.teal })
+	hl("LTPackage", { fg = p.teal })
+	hl("LTParameter", { fg = p.pink })
+	hl("LTParameterReference", { fg = p.pink })
+	hl("LTURI", { fg = p.overlay2 })
+	hl("LTOperator", { fg = p.sky })
+	hl("LTKeyword", { fg = p.sky })
+	hl("LTComment", { fg = p.overlay2, italic = true })
+	hl("LTMultiComment", { fg = p.overlay2, italic = true })
+end
+
+apply_calltree_theme()
+vim.api.nvim_create_autocmd("ColorScheme", {
+	group = vim.api.nvim_create_augroup("kickstart-calltree-theme", { clear = true }),
+	callback = apply_calltree_theme,
+})
+
+local function apply_calltree_window_style(win, buf)
+	if not vim.api.nvim_win_is_valid(win) then
+		return
+	end
+	if vim.api.nvim_win_get_buf(win) ~= buf then
+		return
+	end
+	if not vim.api.nvim_buf_is_valid(buf) or vim.bo[buf].filetype ~= "calltree" then
+		return
+	end
+	local wo = vim.wo[win]
+	wo.number = false
+	wo.relativenumber = false
+	wo.signcolumn = "no"
+	wo.foldcolumn = "0"
+	wo.statuscolumn = ""
+	wo.wrap = false
+	wo.list = false
+	wo.spell = false
+	wo.colorcolumn = ""
+	wo.cursorcolumn = false
+	wo.cursorline = true
+	wo.winhighlight = table.concat({
+		"Normal:NormalSB",
+		"CursorLine:CalltreeCursorLine",
+		"EndOfBuffer:CalltreeEndOfBuffer",
+		"WinSeparator:CalltreeBorder",
+		"VertSplit:CalltreeBorder",
+		"SignColumn:NormalSB",
+		"FoldColumn:NormalSB",
+		"ColorColumn:NormalSB",
+		"CursorColumn:NormalSB",
+		"StatusColumn:NormalSB",
+	}, ",")
+	local is_float = vim.api.nvim_win_get_config(win).relative ~= ""
+	wo.winbar = is_float and "" or "%#CalltreeBar#  Call Hierarchy %*"
+end
+
+local function style_calltree_window(ev)
+	local buf = ev and ev.buf or vim.api.nvim_get_current_buf()
+	local win = vim.api.nvim_get_current_win()
+	apply_calltree_window_style(win, buf)
+	-- litee sets its own window options right after BufWinEnter; re-apply once
+	-- the panel setup has finished so our winhighlight/window options stick.
+	vim.schedule(function()
+		apply_calltree_window_style(win, buf)
+	end)
+end
+
+vim.api.nvim_create_autocmd({ "BufWinEnter", "BufEnter", "WinEnter" }, {
+	group = vim.api.nvim_create_augroup("kickstart-calltree-window", { clear = true }),
+	callback = style_calltree_window,
+})
 
 vim.keymap.set("n", "<leader>cI", vim.lsp.buf.incoming_calls, { desc = "Incoming calls (litee tree)" })
 vim.keymap.set("n", "<leader>cO", vim.lsp.buf.outgoing_calls, { desc = "Outgoing calls (litee tree)" })

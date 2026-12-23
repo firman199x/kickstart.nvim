@@ -50,6 +50,72 @@ require("litee.lib").setup({
 	},
 })
 
+-- Combine enclosing scope (namespace/class) with the item name.
+local function join_scope(scope, name)
+	if scope == nil or scope == "" then
+		return name
+	end
+	if name == "" then
+		return scope
+	end
+	if name == scope or vim.startswith(name, scope .. "::") then
+		return name
+	end
+	local scope_parts = vim.split(scope, "::", { plain = true })
+	local name_parts = vim.split(name, "::", { plain = true })
+	-- Avoid repeating a class name clangd already includes in the item name
+	-- (e.g. scope `ns::Widget` + name `Widget::foo`).
+	local max_overlap = math.min(#scope_parts, #name_parts - 1)
+	for overlap = max_overlap, 1, -1 do
+		local matches = true
+		for i = 1, overlap do
+			if scope_parts[#scope_parts - overlap + i] ~= name_parts[i] then
+				matches = false
+				break
+			end
+		end
+		if matches then
+			local combined = {}
+			vim.list_extend(combined, scope_parts)
+			for i = overlap + 1, #name_parts do
+				table.insert(combined, name_parts[i])
+			end
+			return table.concat(combined, "::")
+		end
+	end
+	return scope .. "::" .. name
+end
+
+-- clangd puts the enclosing scope in `detail`; other servers may put a
+-- signature there, so only treat identifier-like values as scopes.
+local function is_scope_detail(detail)
+	if type(detail) ~= "string" or detail == "" then
+		return false
+	end
+	return detail:match("^[%a_~][%w_:<>~]*$") ~= nil
+end
+
+local function display_name(node)
+	local item = node.call_hierarchy_item
+	local symbol = node.symbol
+	local name, scope = nil, nil
+	if symbol ~= nil then
+		name = symbol.name or (item and item.name) or node.name or ""
+		scope = symbol.containerName
+		if (scope == nil or scope == "") and item ~= nil and is_scope_detail(item.detail) then
+			scope = item.detail
+		end
+	elseif item ~= nil then
+		name = item.name or node.name or ""
+		if is_scope_detail(item.detail) then
+			scope = item.detail
+		end
+	else
+		name = node.name or ""
+	end
+	return join_scope(scope or "", name)
+end
+
 -- Friendlier node rows: `path:line  ·  N calls` instead of raw path + count.
 local calltree_marshal = require("litee.calltree.marshal")
 local lib_util = require("litee.lib.util")
@@ -58,16 +124,13 @@ calltree_marshal.marshal_func = function(node)
 	local name, detail, icon = "", "", ""
 	local kind_name, fallback_detail = nil, nil
 	local ref_count = node.references and #node.references or 0
+	name = display_name(node)
 	if node.symbol ~= nil then
-		name = node.symbol.name
 		kind_name = vim.lsp.protocol.SymbolKind[node.symbol.kind]
 		fallback_detail = node.symbol.detail
 	elseif node.call_hierarchy_item ~= nil then
-		name = node.name
 		kind_name = vim.lsp.protocol.SymbolKind[node.call_hierarchy_item.kind]
 		fallback_detail = node.call_hierarchy_item.detail
-	else
-		name = node.name or ""
 	end
 	if kind_name ~= nil and kind_name ~= "" then
 		icon = icon_set and (icon_set[kind_name] or ("[" .. kind_name .. "]")) or ""
@@ -96,6 +159,19 @@ calltree_marshal.marshal_func = function(node)
 	end
 	detail = table.concat(parts, "  ·  ")
 	return name, detail, icon
+end
+
+local calltree_details = require("litee.calltree.details")
+local litee_details_func = calltree_details.details_func
+calltree_details.details_func = function(state, node)
+	local lines = litee_details_func(state, node)
+	for i, line in ipairs(lines) do
+		if vim.startswith(line, "Name: ") then
+			lines[i] = "Name: " .. display_name(node)
+			break
+		end
+	end
+	return lines
 end
 
 local function uri_to_fname(uri)

@@ -55,6 +55,16 @@ M.loaders = {
 		})
 	end,
 
+	bookmarks = function()
+		vim.pack.add({
+			gh("kkharji/sqlite.lua"),
+			gh("nvim-telescope/telescope.nvim"),
+			gh("stevearc/dressing.nvim"),
+			gh("GeorgesAlkhouri/nvim-aider"),
+			{ src = gh("LintaoAmons/bookmarks.nvim"), version = "3.2.0" },
+		})
+	end,
+
 	outline = function()
 		vim.pack.add({
 			"https://github.com/hedyhli/outline.nvim",
@@ -106,6 +116,14 @@ M.loaders = {
 			},
 		})
 	end,
+
+    calltree = function()
+        vim.pack.add({
+            gh("nvim-lua/plenary.nvim"),
+            gh("nvim-telescope/telescope.nvim"),
+            gh("jmacadie/telescope-hierarchy.nvim"),
+        })
+    end,
 }
 
 function M.load(name)

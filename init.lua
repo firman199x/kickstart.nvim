@@ -157,5 +157,6 @@ vim.api.nvim_create_user_command("HTerm", function()
 	vim.cmd("ToggleTerm direction=horizontal size=80")
 end, {})
 
+require("kickstart.bookmarks")
 vim.cmd.colorscheme("catppuccin")
 -- require("kickstart.theme")

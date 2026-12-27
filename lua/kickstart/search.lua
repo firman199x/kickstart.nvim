@@ -262,6 +262,22 @@ do
 		live_grep_in(git_root, { title = "Grep (Git Root)" })
 	end, { desc = "[G]rep from [G]it [R]oot" })
 
+	vim.keymap.set("n", "<leader>fc", function()
+		local buf_path = vim.api.nvim_buf_get_name(0)
+		if buf_path == "" then
+			vim.notify("Current buffer has no file path", vim.log.levels.WARN)
+			return
+		end
+
+		local dir = vim.fn.fnamemodify(buf_path, ":p:h")
+		local filename = vim.fn.fnamemodify(buf_path, ":t")
+
+		live_grep_in(dir, {
+			title = "Grep (Current Buffer: " .. filename .. ")",
+			query = filename .. " ",
+		})
+	end, { desc = "[G]rep in [C]urrent buffer" })
+
 	vim.api.nvim_create_autocmd("LspAttach", {
 		group = vim.api.nvim_create_augroup("mini-lsp-attach", { clear = true }),
 		callback = function(event)

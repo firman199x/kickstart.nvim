@@ -264,19 +264,42 @@ do
 
 	vim.keymap.set("n", "<leader>fc", function()
 		local buf_path = vim.api.nvim_buf_get_name(0)
-		if buf_path == "" then
-			vim.notify("Current buffer has no file path", vim.log.levels.WARN)
-			return
+		local filename = buf_path ~= "" and vim.fn.fnamemodify(buf_path, ":t") or nil
+		local title = "Grep (Opened Buffers" .. (filename and (": " .. filename) or "") .. ")"
+
+		local group = vim.api.nvim_create_augroup("kickstart-grep-open-buffers", { clear = true })
+		if filename then
+			-- Seed the query once buffer lines are loaded, so the picker opens
+			-- with references to the current file already filtered.
+			vim.api.nvim_create_autocmd("User", {
+				group = group,
+				pattern = "MiniPickMatch",
+				once = true,
+				callback = function()
+					require("mini.pick").set_picker_query({ filename })
+				end,
+			})
 		end
 
-		local dir = vim.fn.fnamemodify(buf_path, ":p:h")
-		local filename = vim.fn.fnamemodify(buf_path, ":t")
-
-		live_grep_in(dir, {
-			title = "Grep (Current Buffer: " .. filename .. ")",
-			query = filename .. " ",
+		require("mini.extra").pickers.buf_lines({ scope = "all" }, {
+			source = { name = title },
+			window = {
+				config = function()
+					local height = math.floor(0.9 * vim.o.lines)
+					local width = math.floor(0.9 * vim.o.columns)
+					return {
+						anchor = "NW",
+						height = height,
+						width = width,
+						row = math.floor(0.5 * (vim.o.lines - height)),
+						col = math.floor(0.5 * (vim.o.columns - width)),
+						border = "rounded",
+					}
+				end,
+			},
 		})
-	end, { desc = "[G]rep in [C]urrent buffer" })
+		vim.api.nvim_del_augroup_by_id(group)
+	end, { desc = "[G]rep in [O]pened buffers" })
 
 	vim.api.nvim_create_autocmd("LspAttach", {
 		group = vim.api.nvim_create_augroup("mini-lsp-attach", { clear = true }),

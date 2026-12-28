@@ -23,7 +23,7 @@ local enabled = {
 	outline = "lazy",
 	["file-tree"] = "lazy",
 	terminal = "lazy",
-	copilot = true,
+	copilot = false,
 	sonarqube = false,
 	theme = false,
 }

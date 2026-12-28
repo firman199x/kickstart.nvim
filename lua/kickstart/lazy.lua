@@ -71,6 +71,10 @@ function M.setup(load)
 			calltree()
 			vim.lsp.buf.outgoing_calls()
 		end, { desc = "Outgoing calls (litee tree)" })
+		vim.keymap.set("n", "<leader>cS", function()
+			calltree()
+			vim.lsp.buf.document_symbol()
+		end, { desc = "Document symbols (litee tree)" })
 	end
 end
 

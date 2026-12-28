@@ -3,17 +3,23 @@ local util = require("kickstart.util")
 util.add_plugins({
 	util.gh("ldelossa/litee.nvim"),
 	util.gh("ldelossa/litee-calltree.nvim"),
+	util.gh("ldelossa/litee-symboltree.nvim"),
 	{ src = util.gh("catppuccin/nvim"), name = "catppuccin" },
 })
 
--- litee hooks vim.lsp.buf.incoming_calls/outgoing_calls to open its tree UI
--- vim.lsp.with was removed in newer Neovim; litee-calltree still calls it
+-- litee hooks LSP requests to open its tree UIs.
+-- vim.lsp.with was removed in newer Neovim; litee still calls it.
 if not vim.lsp.with then
 	vim.lsp.with = function(handler, override)
 		return function(err, result, ctx, config)
 			return handler(err, result, ctx, vim.tbl_deep_extend("force", config or {}, override or {}))
 		end
 	end
+end
+
+-- litee-symboltree still calls vim.lsp.get_active_clients (removed in newer Neovim).
+if not vim.lsp.get_active_clients then
+	vim.lsp.get_active_clients = vim.lsp.get_clients
 end
 
 -- vim.lsp.util.jump_to_location was removed in newer Neovim; litee.lib.jumps still calls it
@@ -98,6 +104,7 @@ end
 local function display_name(node)
 	local item = node.call_hierarchy_item
 	local symbol = node.symbol
+	local document_symbol = node.document_symbol
 	local name, scope = nil, nil
 	if symbol ~= nil then
 		name = symbol.name or (item and item.name) or node.name or ""
@@ -110,17 +117,33 @@ local function display_name(node)
 		if is_scope_detail(item.detail) then
 			scope = item.detail
 		end
+	elseif document_symbol ~= nil then
+		name = document_symbol.name or node.name or ""
 	else
 		name = node.name or ""
 	end
 	return join_scope(scope or "", name)
 end
 
--- Friendlier node rows: `path:line  ·  N calls` instead of raw path + count.
-local calltree_marshal = require("litee.calltree.marshal")
 local lib_util = require("litee.lib.util")
-calltree_marshal.marshal_func = function(node)
-	local icon_set = require("litee.calltree").icon_set
+
+local function litee_icon_set(node)
+	if node.document_symbol ~= nil then
+		local ok, symboltree = pcall(require, "litee.symboltree")
+		if ok and symboltree.icon_set ~= nil then
+			return symboltree.icon_set
+		end
+	end
+	local ok, calltree = pcall(require, "litee.calltree")
+	if ok and calltree.icon_set ~= nil then
+		return calltree.icon_set
+	end
+	return require("litee.lib").icon_set
+end
+
+-- Friendlier node rows: `path:line  ·  N calls` instead of raw path + count.
+local function marshal_node(node)
+	local icon_set = litee_icon_set(node)
 	local name, detail, icon = "", "", ""
 	local kind_name, fallback_detail = nil, nil
 	local ref_count = node.references and #node.references or 0
@@ -131,6 +154,9 @@ calltree_marshal.marshal_func = function(node)
 	elseif node.call_hierarchy_item ~= nil then
 		kind_name = vim.lsp.protocol.SymbolKind[node.call_hierarchy_item.kind]
 		fallback_detail = node.call_hierarchy_item.detail
+	elseif node.document_symbol ~= nil then
+		kind_name = vim.lsp.protocol.SymbolKind[node.document_symbol.kind]
+		fallback_detail = node.document_symbol.detail
 	end
 	if kind_name ~= nil and kind_name ~= "" then
 		icon = icon_set and (icon_set[kind_name] or ("[" .. kind_name .. "]")) or ""
@@ -158,8 +184,14 @@ calltree_marshal.marshal_func = function(node)
 		table.insert(parts, ref_count == 1 and "1 call" or (ref_count .. " calls"))
 	end
 	detail = table.concat(parts, "  ·  ")
+	if node.document_symbol ~= nil and #(node.children or {}) == 0 then
+		return name, detail, icon, " "
+	end
 	return name, detail, icon
 end
+
+require("litee.calltree.marshal").marshal_func = marshal_node
+require("litee.symboltree.marshal").marshal_func = marshal_node
 
 local calltree_details = require("litee.calltree.details")
 local litee_details_func = calltree_details.details_func
@@ -170,6 +202,33 @@ calltree_details.details_func = function(state, node)
 			lines[i] = "Name: " .. display_name(node)
 			break
 		end
+	end
+	return lines
+end
+
+local symboltree_details = require("litee.symboltree.details")
+symboltree_details.details_func = function(_, node)
+	local lines = {}
+	local document_symbol = node.document_symbol or {}
+	local kind = vim.lsp.protocol.SymbolKind[document_symbol.kind]
+	local location = node.location
+	local file = location and location.uri and lib_util.relative_path_from_uri(location.uri)
+	local detail = document_symbol.detail
+	local children = node.children and #node.children or 0
+
+	table.insert(lines, "=== Document Symbol ===")
+	table.insert(lines, "Name: " .. display_name(node))
+	if kind ~= nil and kind ~= "" then
+		table.insert(lines, "Kind: " .. kind)
+	end
+	if file ~= nil and file ~= "" then
+		table.insert(lines, "File: " .. file)
+	end
+	if detail ~= nil and detail ~= "" then
+		table.insert(lines, "Detail: " .. detail)
+	end
+	if node.children ~= nil then
+		table.insert(lines, "Children: " .. children)
 	end
 	return lines
 end
@@ -303,6 +362,20 @@ require("litee.calltree").setup({
 		collapse = "h",
 		toggle = "<Tab>",
 		collapse_all = "H",
+	},
+})
+
+require("litee.symboltree").setup({
+	icon_set = "nerd",
+	icon_set_custom = calltree_icons,
+	on_open = "panel",
+	-- litee maps arrow keys to resizing the panel by default; keep normal movement instead.
+	map_resize_keys = false,
+	keymaps = {
+		expand = "l",
+		collapse = "h",
+		collapse_all = "H",
+		hide = "<C-[>",
 	},
 })
 
@@ -524,6 +597,61 @@ local function clamp_range(buf, range)
 	return start_row, start_col, end_row, end_col
 end
 
+-- litee.lib.highlights.auto does not validate buffer/range bounds and only
+-- looks at the passed window. Symboltree uses it for its source highlight, so
+-- replace it with a bounds-aware version that tolerates the UI window being
+-- passed instead of the source window.
+local lib_auto_hi = require("litee.lib.highlights.auto")
+local auto_hi_ns = lib_auto_hi.higlight_ns or vim.api.nvim_create_namespace("calltree-hl")
+lib_auto_hi.higlight_ns = auto_hi_ns
+lib_auto_hi.highlight = function(node, set, win)
+	local location = node and node.location
+	local uri = location and location.uri
+	local target_buf = uri and buffer_for_uri(uri)
+	if target_buf ~= nil and vim.api.nvim_buf_is_valid(target_buf) then
+		vim.api.nvim_buf_clear_namespace(target_buf, auto_hi_ns, 0, -1)
+	end
+	if not set or target_buf == nil or not vim.api.nvim_buf_is_valid(target_buf) then
+		return
+	end
+
+	local range = location.range
+	local sr, sc, er, ec = clamp_range(target_buf, range)
+	if sr == nil then
+		return
+	end
+	if er ~= sr then
+		local start_line = vim.api.nvim_buf_get_lines(target_buf, sr, sr + 1, false)[1] or ""
+		ec = #start_line
+	end
+	vim.api.nvim_buf_add_highlight(
+		target_buf,
+		auto_hi_ns,
+		lib_hi.hls.SymbolJumpHL,
+		sr,
+		sc,
+		ec
+	)
+
+	local source_win = win
+	if
+		source_win == nil
+		or not vim.api.nvim_win_is_valid(source_win)
+		or vim.api.nvim_win_get_buf(source_win) ~= target_buf
+	then
+		source_win = nil
+		for _, w in ipairs(vim.api.nvim_list_wins()) do
+			if vim.api.nvim_win_get_buf(w) == target_buf then
+				source_win = w
+				break
+			end
+		end
+	end
+	if source_win ~= nil then
+		vim.api.nvim_win_set_cursor(source_win, { sr + 1, 0 })
+	end
+end
+
 local function create_extmark(buf, range)
 	local sr, sc, er, ec = clamp_range(buf, range)
 	if sr == nil then
@@ -648,7 +776,7 @@ calltree_handlers.update_calltree_extmarks = function()
 	end
 end
 
--- Re-apply calltree highlights after each colorscheme change; otherwise
+-- Re-apply litee tree highlights after each colorscheme change; otherwise
 -- colorschemes wipe the LT* groups that litee sets up during startup.
 local function apply_calltree_theme()
 	local ok, palette = pcall(function()
@@ -721,6 +849,11 @@ vim.api.nvim_create_autocmd("ColorScheme", {
 	callback = apply_calltree_theme,
 })
 
+local litee_window_titles = {
+	calltree = "Call Hierarchy",
+	symboltree = "Symbol Tree",
+}
+
 local function apply_calltree_window_style(win, buf)
 	if not vim.api.nvim_win_is_valid(win) then
 		return
@@ -728,7 +861,11 @@ local function apply_calltree_window_style(win, buf)
 	if vim.api.nvim_win_get_buf(win) ~= buf then
 		return
 	end
-	if not vim.api.nvim_buf_is_valid(buf) or vim.bo[buf].filetype ~= "calltree" then
+	if not vim.api.nvim_buf_is_valid(buf) then
+		return
+	end
+	local title = litee_window_titles[vim.bo[buf].filetype]
+	if title == nil then
 		return
 	end
 	local wo = vim.wo[win]
@@ -756,7 +893,7 @@ local function apply_calltree_window_style(win, buf)
 		"StatusColumn:NormalSB",
 	}, ",")
 	local is_float = vim.api.nvim_win_get_config(win).relative ~= ""
-	wo.winbar = is_float and "" or "%#CalltreeBar#  Call Hierarchy %*"
+	wo.winbar = is_float and "" or ("%#CalltreeBar#  " .. title .. " %*")
 end
 
 local function style_calltree_window(ev)
@@ -777,3 +914,4 @@ vim.api.nvim_create_autocmd({ "BufWinEnter", "BufEnter", "WinEnter" }, {
 
 vim.keymap.set("n", "<leader>cI", vim.lsp.buf.incoming_calls, { desc = "Incoming calls (litee tree)" })
 vim.keymap.set("n", "<leader>cO", vim.lsp.buf.outgoing_calls, { desc = "Outgoing calls (litee tree)" })
+vim.keymap.set("n", "<leader>cS", vim.lsp.buf.document_symbol, { desc = "Document symbols (litee tree)" })

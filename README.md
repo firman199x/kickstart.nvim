@@ -39,7 +39,7 @@ lua/kickstart/
   outline.lua           outline.nvim (lazy on <F3>)
   terminal.lua          toggleterm (lazy on <F12>, :VTerm, :HTerm)
   statusline.lua        lualine, barbar, buffer keymaps
-  calltree.lua          litee call hierarchy integration
+  calltree.lua          litee call hierarchy and symbol tree integration
   bookmarks.lua         bookmarks.nvim
   hop.lua               hop.nvim
   mini.lua              mini.indentscope, mini.surround, mini.move

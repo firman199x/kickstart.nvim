@@ -67,12 +67,13 @@ This is a curated reference for the most important keybindings. Many smaller tex
 | `<BS>j/k/l/;` | n | Go to buffer 1/2/3/4 |
 | `<space><space>=` / `<space><space>,` | n | Tabularize by `=` / `,` |
 
-## Call hierarchy
+## Call hierarchy and symbols
 
 | Key | Mode | Description |
 |---|---|---|
 | `<leader>cI` | n | Incoming calls (litee tree) |
 | `<leader>cO` | n | Outgoing calls (litee tree) |
+| `<leader>cS` | n | Document symbols (litee tree) |
 
 ## Bookmarks
 
